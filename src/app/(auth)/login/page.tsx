@@ -1,7 +1,8 @@
+import type { Metadata } from "next";
+import { AuthForm } from "@/components/app/auth-form";
+
+export const metadata: Metadata = { title: "Sign in" };
+
 export default function LoginPage() {
-  return (
-    <main className="p-8">
-      <h1 className="text-2xl font-semibold">Log in</h1>
-    </main>
-  );
+  return <AuthForm mode="login" />;
 }

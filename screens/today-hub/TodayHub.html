@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Life — Today's Overview Hub</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- Compact Mobile Frame (375px–390px iPhone SE / 13 mini) with subtle left notebook spine -->
+  <div class="min-h-screen w-full max-w-[390px] mx-auto bg-surface border-l-2 border-outline-variant flex flex-col relative">
+
+    <!-- Top Consolidated Perimeter Row (48px touch target) -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-sm flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">LIFE · DEC 27</span>
+      </div>
+      <button
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Quick add entry"
+        onclick="toggleQuickSheet()"
+        class="inline-flex items-center justify-center w-touch-target h-touch-target rounded-full border border-outline-variant bg-surface text-primary hover:bg-primary-container active:scale-[0.96] transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add</span>
+      </button>
+    </header>
+
+    <!-- Main Scrollable Content (cleared for fixed bottom tab bar) -->
+    <main class="flex-1 px-page-margin pb-[104px] flex flex-col gap-section">
+
+      <!-- Editorial Greeting with Freehand SVG Marker Annotation -->
+      <section aria-labelledby="today-heading" class="pt-gutter-xs flex flex-col gap-gutter-sm">
+        <h1
+          id="today-heading"
+          data-component-id="typography-display"
+          data-component-type="typography"
+          data-component-variant="display"
+          data-design-text-token="display-lg-mobile"
+          class="font-display text-display-lg-mobile text-on-surface text-balance"
+        >
+          Quiet
+          <span class="relative inline-block italic text-primary px-gutter-xs">
+            Sunday
+            <!-- Freehand Marker Annotation Over Type -->
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 132 42"
+              fill="none"
+              class="pointer-events-none absolute -inset-x-1 -inset-y-0.5 w-[calc(100%+8px)] h-[calc(100%+4px)] text-primary"
+            >
+              <path
+                d="M12 31C36 37 98 37 122 25C130 21 128 11 114 7C88 1 28 3 10 13C2 18 3 28 18 32"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+          Evening wrap-up — two priorities left, steady habits, and comfortable budget room.
+        </p>
+      </section>
+
+      <!-- Hero Focus Card: Today's Pulse (Mood + Daily Spend + Savings Goal) -->
+      <section aria-label="Today's Pulse" class="border-t-2 border-b-2 border-primary py-gutter-lg bg-surface-container-low px-gutter-md rounded-sm">
+        <div class="flex items-center justify-between mb-gutter-md">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">TODAY'S PULSE</span>
+          <span id="pulse-mood-badge" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">MOOD: CALM</span>
+        </div>
+
+        <div class="grid grid-cols-3 divide-x divide-outline-variant">
+          <div class="pr-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Tasks</span>
+            <span id="pulse-tasks-count" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">1 / 3</span>
+          </div>
+          <div class="px-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Budget</span>
+            <span id="pulse-budget-left" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">$42 left</span>
+          </div>
+          <div class="pl-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Goal</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">78%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mood Check-In Strip (44px+ touch target pills) -->
+      <section aria-labelledby="mood-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 id="mood-heading" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">
+            EVENING MOOD
+          </h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Tap to update</span>
+        </div>
+
+        <div class="flex flex-wrap gap-gutter-sm" role="group" aria-label="Select current mood">
+          <button
+            data-component-id="chip-filter-selected"
+            data-component-type="chip"
+            data-component-variant="filter"
+            data-mood="Calm"
+            aria-pressed="true"
+            type="button"
+            onclick="selectMood(this)"
+            class="mood-pill inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-lg py-gutter-sm rounded-full border border-ink-cta bg-ink-cta text-on-ink-cta transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">spa</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Calm</span>
+          </button>
+
+          <button
+            data-component-id="chip-action"
+            data-component-type="chip"
+            data-component-variant="filter"
+            data-mood="Focused"
+            aria-pressed="false"
+            type="button"
+            onclick="selectMood(this)"
+            class="mood-pill inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-lg py-gutter-sm rounded-full border border-outline-variant bg-surface text-on-surface hover:border-primary hover:bg-primary-container transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Focused</span>
+          </button>
+
+          <button
+            data-component-id="chip-action"
+            data-component-type="chip"
+            data-component-variant="filter"
+            data-mood="Tired"
+            aria-pressed="false"
+            type="button"
+            onclick="selectMood(this)"
+            class="mood-pill inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-lg py-gutter-sm rounded-full border border-outline-variant bg-surface text-on-surface hover:border-primary hover:bg-primary-container transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bedtime</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Tired</span>
+          </button>
+
+          <button
+            data-component-id="chip-action"
+            data-component-type="chip"
+            data-component-variant="filter"
+            data-mood="Energized"
+            aria-pressed="false"
+            type="button"
+            onclick="selectMood(this)"
+            class="mood-pill inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-lg py-gutter-sm rounded-full border border-outline-variant bg-surface text-on-surface hover:border-primary hover:bg-primary-container transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">wb_sunny</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Energized</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Top 3 Priorities (48px+ ruled checkbox rows) -->
+      <section aria-labelledby="tasks-heading" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 id="tasks-heading" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">
+            TOP 3 PRIORITIES
+          </h2>
+          <span id="tasks-remaining-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">2 left</span>
+        </div>
+
+        <fieldset
+          data-component-id="checkbox-group"
+          data-component-type="checkbox"
+          data-component-variant="group"
+          class="divide-y divide-outline-variant border-t border-b border-outline-variant"
+        >
+          <legend class="sr-only">Today's top 3 priorities</legend>
+
+          <label class="flex items-center justify-between gap-gutter-md min-h-touch-target py-gutter-md cursor-pointer select-none">
+            <span class="flex items-center gap-gutter-md">
+              <input
+                type="checkbox"
+                name="priority"
+                value="invoice"
+                onchange="updateTaskState(this)"
+                class="task-checkbox w-6 h-6 rounded-sm border-2 border-primary text-primary bg-surface focus:ring-primary focus:ring-offset-surface cursor-pointer"
+              >
+              <span data-design-text-token="body-md" class="task-text font-body text-body-md text-on-surface">Send studio invoice to Maya</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant shrink-0">6 PM</span>
+          </label>
+
+          <label class="flex items-center justify-between gap-gutter-md min-h-touch-target py-gutter-md cursor-pointer select-none">
+            <span class="flex items-center gap-gutter-md">
+              <input
+                type="checkbox"
+                name="priority"
+                value="proposal"
+                onchange="updateTaskState(this)"
+                class="task-checkbox w-6 h-6 rounded-sm border-2 border-primary text-primary bg-surface focus:ring-primary focus:ring-offset-surface cursor-pointer"
+              >
+              <span data-design-text-token="body-md" class="task-text font-body text-body-md text-on-surface">Outline Q1 retainer scope</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant shrink-0">Work</span>
+          </label>
+
+          <label class="flex items-center justify-between gap-gutter-md min-h-touch-target py-gutter-md cursor-pointer select-none">
+            <span class="flex items-center gap-gutter-md">
+              <input
+                type="checkbox"
+                name="priority"
+                value="walk"
+                checked
+                onchange="updateTaskState(this)"
+                class="task-checkbox w-6 h-6 rounded-sm border-2 border-primary text-primary bg-surface focus:ring-primary focus:ring-offset-surface cursor-pointer"
+              >
+              <span data-design-text-token="body-md" class="task-text font-body text-body-md text-on-surface-variant line-through">20-minute evening walk</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-success shrink-0">Done</span>
+          </label>
+        </fieldset>
+      </section>
+
+      <!-- Daily Habits (Ruled list with 48px tap-to-complete buttons) -->
+      <section aria-labelledby="habits-heading" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 id="habits-heading" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">
+            DAILY HABITS
+          </h2>
+          <span id="habits-count-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">4 / 5</span>
+        </div>
+
+        <ul
+          data-component-id="list-trailing-action"
+          data-component-type="list"
+          data-component-variant="with-trailing-action"
+          class="divide-y divide-outline-variant border-t border-b border-outline-variant"
+        >
+          <li class="min-h-touch-target flex items-center justify-between gap-gutter-md py-gutter-xs">
+            <div class="flex flex-col">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">10-min evening journal</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">6-day streak</span>
+            </div>
+            <button
+              type="button"
+              data-habit-done="false"
+              onclick="toggleHabit(this)"
+              aria-label="Toggle 10-min evening journal"
+              class="habit-btn inline-flex items-center justify-center w-touch-target h-touch-target rounded-full text-primary hover:bg-primary-container transition-colors duration-state-change"
+            >
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">radio_button_unchecked</span>
+            </button>
+          </li>
+
+          <li class="min-h-touch-target flex items-center justify-between gap-gutter-md py-gutter-xs">
+            <div class="flex flex-col">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant line-through">Hydrate · 2L water</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-success tabular-nums">Completed · 12-day streak</span>
+            </div>
+            <button
+              type="button"
+              data-habit-done="true"
+              onclick="toggleHabit(this)"
+              aria-label="Toggle Hydrate 2L water"
+              class="habit-btn inline-flex items-center justify-center w-touch-target h-touch-target rounded-full text-success hover:bg-success-container transition-colors duration-state-change"
+            >
+              <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+            </button>
+          </li>
+
+          <li class="min-h-touch-target flex items-center justify-between gap-gutter-md py-gutter-xs">
+            <div class="flex flex-col">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant line-through">Read 15 pages</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-success tabular-nums">Completed · 4-day streak</span>
+            </div>
+            <button
+              type="button"
+              data-habit-done="true"
+              onclick="toggleHabit(this)"
+              aria-label="Toggle Read 15 pages"
+              class="habit-btn inline-flex items-center justify-center w-touch-target h-touch-target rounded-full text-success hover:bg-success-container transition-colors duration-state-change"
+            >
+              <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Finance & Savings Goal Summary -->
+      <section aria-labelledby="money-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 id="money-heading" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">
+            MONEY &amp; GOALS
+          </h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Dec cap $65/day</span>
+        </div>
+
+        <ul
+          data-component-id="list-two-line"
+          data-component-type="list"
+          data-component-variant="two-line"
+          class="divide-y divide-outline-variant border-t border-b border-outline-variant"
+        >
+          <li class="min-h-touch-target flex items-center justify-between gap-gutter-md py-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Studio tax &amp; savings reserve</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">$1,560 of $2,000 · 78%</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary px-gutter-sm py-gutter-xs rounded-full bg-primary-container tabular-nums">On track</span>
+          </li>
+
+          <li class="min-h-touch-target flex items-center justify-between gap-gutter-md py-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Today's spend</span>
+              <span id="today-spend-detail" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">$23.00 spent · $42.00 left</span>
+            </div>
+            <button
+              data-component-id="button-primary"
+              data-component-type="button"
+              data-component-variant="primary"
+              type="button"
+              onclick="toggleQuickSheet()"
+              class="inline-flex items-center justify-center min-h-touch-target px-gutter-lg py-gutter-sm rounded-full bg-ink-cta text-on-ink-cta hover:opacity-90 active:scale-[0.98] transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-primary shrink-0"
+            >
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Log expense</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+
+    <!-- Quick Expense / Entry Sheet (Hidden by default, opens on Log expense or + tap) -->
+    <div id="quick-sheet" hidden class="fixed inset-0 z-40 flex items-end justify-center bg-ink-cta/40">
+      <div class="w-full max-w-[390px] bg-surface border-t-2 border-primary px-page-margin pt-gutter-lg pb-gutter-xl flex flex-col gap-gutter-lg rounded-t-lg">
+        <div class="flex items-center justify-between">
+          <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Log today's expense</h3>
+          <button
+            type="button"
+            aria-label="Close quick log"
+            onclick="toggleQuickSheet()"
+            class="inline-flex items-center justify-center w-touch-target h-touch-target rounded-full text-on-surface hover:bg-surface-container"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <form onsubmit="submitExpense(event)" class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-primary">Amount ($)</span>
+            <input
+              id="expense-amount"
+              type="number"
+              step="0.01"
+              min="1"
+              placeholder="12.50"
+              required
+              class="min-h-touch-target px-gutter-md rounded-md border border-outline bg-surface-container-low text-on-surface font-body text-body-lg tabular-nums focus:border-primary focus:ring-primary"
+            >
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-primary">Note</span>
+            <input
+              id="expense-note"
+              type="text"
+              placeholder="Groceries or studio coffee"
+              required
+              class="min-h-touch-target px-gutter-md rounded-md border border-outline bg-surface-container-low text-on-surface font-body text-body-md focus:border-primary focus:ring-primary"
+            >
+          </label>
+          <button
+            type="submit"
+            class="inline-flex items-center justify-center min-h-touch-target px-gutter-xl py-gutter-md rounded-full bg-ink-cta text-on-ink-cta hover:opacity-90 transition-colors duration-state-change"
+          >
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Save expense</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Fixed 5-Destination Thumb-Friendly Bottom Tab Bar -->
+    <nav
+      aria-label="Primary navigation"
+      class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface border-t-2 border-outline-variant px-gutter-xs pt-gutter-xs pb-gutter-sm"
+    >
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a
+            href="#today"
+            aria-current="page"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md bg-primary-container text-primary py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">today</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Today</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="#tasks"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_box</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Tasks</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="#habits"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">loop</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Habits</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="#mood"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">mood</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Mood</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="#money"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">account_balance_wallet</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Money</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    function selectMood(btn) {
+      var pills = document.querySelectorAll('.mood-pill');
+      pills.forEach(function (pill) {
+        pill.setAttribute('aria-pressed', 'false');
+        pill.classList.remove('border-ink-cta', 'bg-ink-cta', 'text-on-ink-cta');
+        pill.classList.add('border-outline-variant', 'bg-surface', 'text-on-surface');
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.classList.remove('border-outline-variant', 'bg-surface', 'text-on-surface');
+      btn.classList.add('border-ink-cta', 'bg-ink-cta', 'text-on-ink-cta');
+      var mood = btn.getAttribute('data-mood') || 'Calm';
+      document.getElementById('pulse-mood-badge').textContent = 'MOOD: ' + mood.toUpperCase();
+    }
+
+    function updateTaskState(checkbox) {
+      var row = checkbox.closest('label');
+      var text = row.querySelector('.task-text');
+      if (checkbox.checked) {
+        text.classList.remove('text-on-surface');
+        text.classList.add('text-on-surface-variant', 'line-through');
+      } else {
+        text.classList.remove('text-on-surface-variant', 'line-through');
+        text.classList.add('text-on-surface');
+      }
+      var all = document.querySelectorAll('.task-checkbox');
+      var done = 0;
+      all.forEach(function (cb) { if (cb.checked) done++; });
+      var left = all.length - done;
+      document.getElementById('pulse-tasks-count').textContent = done + ' / ' + all.length;
+      document.getElementById('tasks-remaining-label').textContent = left + ' left';
+    }
+
+    function toggleHabit(btn) {
+      var isDone = btn.getAttribute('data-habit-done') === 'true';
+      var nextDone = !isDone;
+      btn.setAttribute('data-habit-done', String(nextDone));
+      var icon = btn.querySelector('.material-symbols-outlined');
+      var li = btn.closest('li');
+      var title = li.querySelector('span[data-design-text-token="body-md"]');
+      if (nextDone) {
+        icon.textContent = 'check_circle';
+        icon.style.fontVariationSettings = "'FILL' 1";
+        btn.classList.remove('text-primary', 'hover:bg-primary-container');
+        btn.classList.add('text-success', 'hover:bg-success-container');
+        title.classList.remove('text-on-surface');
+        title.classList.add('text-on-surface-variant', 'line-through');
+      } else {
+        icon.textContent = 'radio_button_unchecked';
+        icon.style.fontVariationSettings = "'FILL' 0";
+        btn.classList.remove('text-success', 'hover:bg-success-container');
+        btn.classList.add('text-primary', 'hover:bg-primary-container');
+        title.classList.remove('text-on-surface-variant', 'line-through');
+        title.classList.add('text-on-surface');
+      }
+      var allHabits = document.querySelectorAll('.habit-btn');
+      var doneCount = 2; // baseline from remaining 2 daily habits not expanded in top 3
+      allHabits.forEach(function (h) {
+        if (h.getAttribute('data-habit-done') === 'true') doneCount++;
+      });
+      document.getElementById('habits-count-label').textContent = doneCount + ' / 5';
+    }
+
+    var spentToday = 23.0;
+    var dailyCap = 65.0;
+
+    function toggleQuickSheet() {
+      var sheet = document.getElementById('quick-sheet');
+      sheet.hidden = !sheet.hidden;
+    }
+
+    function submitExpense(e) {
+      e.preventDefault();
+      var amtInput = document.getElementById('expense-amount');
+      var val = parseFloat(amtInput.value);
+      if (!isNaN(val) && val > 0) {
+        spentToday += val;
+        var left = Math.max(0, dailyCap - spentToday);
+        document.getElementById('pulse-budget-left').textContent = '$' + Math.round(left) + ' left';
+        document.getElementById('today-spend-detail').textContent = '$' + spentToday.toFixed(2) + ' spent · $' + left.toFixed(2) + ' left';
+      }
+      amtInput.value = '';
+      document.getElementById('expense-note').value = '';
+      toggleQuickSheet();
+    }
+  </script>
+</body>
+</html>

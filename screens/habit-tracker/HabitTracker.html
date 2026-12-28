@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Life — Habit Tracker &amp; Streak View</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- Compact Mobile Frame (375px–390px iPhone SE / 13 mini) with subtle left notebook spine -->
+  <div class="min-h-screen w-full max-w-[390px] mx-auto bg-surface border-l-2 border-outline-variant flex flex-col relative">
+
+    <!-- Top Consolidated Perimeter Row (48px touch target) -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-sm flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">LIFE · DEC 27</span>
+      </div>
+      <button
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Add new habit"
+        onclick="toggleHabitSheet()"
+        class="inline-flex items-center justify-center w-touch-target h-touch-target rounded-full border border-outline-variant bg-surface text-primary hover:bg-primary-container active:scale-[0.96] transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add</span>
+      </button>
+    </header>
+
+    <!-- Main Scrollable Content (cleared for fixed bottom tab bar) -->
+    <main class="flex-1 px-page-margin pb-[104px] flex flex-col gap-section">
+
+      <!-- Editorial Page Header with Freehand Marker Underline -->
+      <section aria-labelledby="habits-page-heading" class="pt-gutter-xs flex flex-col gap-gutter-sm">
+        <h1
+          id="habits-page-heading"
+          data-component-id="typography-display"
+          data-component-type="typography"
+          data-component-variant="display"
+          data-design-text-token="display-lg-mobile"
+          class="font-display text-display-lg-mobile text-on-surface text-balance"
+        >
+          Habit
+          <span class="relative inline-block italic text-primary px-gutter-xs">
+            Streaks
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 124 14"
+              fill="none"
+              class="pointer-events-none absolute left-0 -bottom-1 w-full h-3 text-primary"
+            >
+              <path
+                d="M3 10C34 3 88 3 121 9"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+          Four of five rituals checked off today—one quiet habit left before bedtime.
+        </p>
+      </section>
+
+      <!-- Hero Streak Pulse Band -->
+      <section aria-label="Weekly habit rhythm" class="border-t-2 border-b-2 border-primary py-gutter-lg bg-surface-container-low px-gutter-md rounded-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">WEEKLY RHYTHM</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">DEC 21 – 27</span>
+        </div>
+
+        <div class="grid grid-cols-3 divide-x divide-outline-variant">
+          <div class="pr-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Today</span>
+            <span id="streak-today-count" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">4 / 5</span>
+          </div>
+          <div class="px-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Best Streak</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">12 days</span>
+          </div>
+          <div class="pl-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Weekly</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">86%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Daily Habits List (5 habits matching Today's Hub) -->
+      <section aria-labelledby="active-habits-heading" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 id="active-habits-heading" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">
+            DAILY RITUALS
+          </h2>
+          <span id="habits-remaining-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">1 left today</span>
+        </div>
+
+        <ul
+          id="habit-tracker-list"
+          data-component-id="list-trailing-action"
+          data-component-type="list"
+          data-component-variant="with-trailing-action"
+          class="divide-y divide-outline-variant border-t border-b border-outline-variant"
+        >
+          <!-- Habit 1: Unchecked -->
+          <li class="habit-row min-h-touch-target flex items-center justify-between gap-gutter-md py-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="body-md" class="habit-title font-body text-body-md text-on-surface">10-min evening journal</span>
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">6d streak</span>
+                <div class="flex items-center gap-gutter-xs" aria-label="Last 7 days: 6 completed">
+                  <span class="w-2 h-2 rounded-full bg-primary"></span>
+                  <span class="w-2 h-2 rounded-full bg-primary"></span>
+                  <span class="w-2 h-2 rounded-full bg-primary"></span>
+                  <span class="w-2 h-2 rounded-full bg-primary"></span>
+                  <span class="w-2 h-2 rounded-full bg-primary"></span>
+                  <span class="w-2 h-2 rounded-full bg-primary"></span>
+                  <span class="today-dot w-2 h-2 rounded-full border border-outline bg-surface"></span>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-habit-done="false"
+              onclick="toggleHabitRow(this)"
+              aria-label="Complete 10-min evening journal"
+              class="habit-toggle-btn inline-flex items-center justify-center w-touch-target h-touch-target rounded-full text-primary hover:bg-primary-container transition-colors duration-state-change shrink-0"
+            >
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">radio_button_unchecked</span>
+            </button>
+          </li>
+
+          <!-- Habit 2: Completed -->
+          <li class="habit-row min-h-touch-target flex items-center justify-between gap-gutter-md py-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="body-md" class="habit-title font-body text-body-md text-on-surface-variant line-through">Hydrate · 2L water</span>
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-success tabular-nums">12d streak</span>
+                <div class="flex items-center gap-gutter-xs" aria-label="Last 7 days: 7 completed">
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="today-dot w-2 h-2 rounded-full bg-success"></span>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-habit-done="true"
+              onclick="toggleHabitRow(this)"
+              aria-label="Undo Hydrate 2L water"
+              class="habit-toggle-btn inline-flex items-center justify-center w-touch-target h-touch-target rounded-full text-success hover:bg-success-container transition-colors duration-state-change shrink-0"
+            >
+              <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+            </button>
+          </li>
+
+          <!-- Habit 3: Completed -->
+          <li class="habit-row min-h-touch-target flex items-center justify-between gap-gutter-md py-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="body-md" class="habit-title font-body text-body-md text-on-surface-variant line-through">Read 15 pages</span>
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-success tabular-nums">4d streak</span>
+                <div class="flex items-center gap-gutter-xs" aria-label="Last 7 days: 5 completed">
+                  <span class="w-2 h-2 rounded-full bg-outline-variant"></span>
+                  <span class="w-2 h-2 rounded-full bg-outline-variant"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="today-dot w-2 h-2 rounded-full bg-success"></span>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-habit-done="true"
+              onclick="toggleHabitRow(this)"
+              aria-label="Undo Read 15 pages"
+              class="habit-toggle-btn inline-flex items-center justify-center w-touch-target h-touch-target rounded-full text-success hover:bg-success-container transition-colors duration-state-change shrink-0"
+            >
+              <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+            </button>
+          </li>
+
+          <!-- Habit 4: Completed -->
+          <li class="habit-row min-h-touch-target flex items-center justify-between gap-gutter-md py-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="body-md" class="habit-title font-body text-body-md text-on-surface-variant line-through">No-spend morning coffee</span>
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-success tabular-nums">9d streak</span>
+                <div class="flex items-center gap-gutter-xs" aria-label="Last 7 days: 7 completed">
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="today-dot w-2 h-2 rounded-full bg-success"></span>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-habit-done="true"
+              onclick="toggleHabitRow(this)"
+              aria-label="Undo No-spend morning coffee"
+              class="habit-toggle-btn inline-flex items-center justify-center w-touch-target h-touch-target rounded-full text-success hover:bg-success-container transition-colors duration-state-change shrink-0"
+            >
+              <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+            </button>
+          </li>
+
+          <!-- Habit 5: Completed -->
+          <li class="habit-row min-h-touch-target flex items-center justify-between gap-gutter-md py-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="body-md" class="habit-title font-body text-body-md text-on-surface-variant line-through">20-minute evening walk</span>
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-success tabular-nums">5d streak</span>
+                <div class="flex items-center gap-gutter-xs" aria-label="Last 7 days: 6 completed">
+                  <span class="w-2 h-2 rounded-full bg-outline-variant"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
+                  <span class="today-dot w-2 h-2 rounded-full bg-success"></span>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-habit-done="true"
+              onclick="toggleHabitRow(this)"
+              aria-label="Undo 20-minute evening walk"
+              class="habit-toggle-btn inline-flex items-center justify-center w-touch-target h-touch-target rounded-full text-success hover:bg-success-container transition-colors duration-state-change shrink-0"
+            >
+              <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Thumb-Reachable Primary Action -->
+      <div class="pt-gutter-xs">
+        <button
+          data-component-id="button-primary"
+          data-component-type="button"
+          data-component-variant="primary"
+          type="button"
+          onclick="toggleHabitSheet()"
+          class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-touch-target px-gutter-xl py-gutter-md rounded-full bg-ink-cta text-on-ink-cta hover:opacity-90 active:scale-[0.98] transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Add new habit</span>
+        </button>
+      </div>
+
+    </main>
+
+    <!-- Quick Add Habit Sheet (Hidden by default) -->
+    <div id="habit-sheet" hidden class="fixed inset-0 z-40 flex items-end justify-center bg-ink-cta/40">
+      <div class="w-full max-w-[390px] bg-surface border-t-2 border-primary px-page-margin pt-gutter-lg pb-gutter-xl flex flex-col gap-gutter-lg rounded-t-lg">
+        <div class="flex items-center justify-between">
+          <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Add a daily habit</h3>
+          <button
+            type="button"
+            aria-label="Close add habit"
+            onclick="toggleHabitSheet()"
+            class="inline-flex items-center justify-center w-touch-target h-touch-target rounded-full text-on-surface hover:bg-surface-container"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <form onsubmit="submitNewHabit(event)" class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-primary">Habit name</span>
+            <input
+              id="new-habit-title"
+              type="text"
+              placeholder="Stretch for 10 minutes"
+              required
+              class="min-h-touch-target px-gutter-md rounded-md border border-outline bg-surface-container-low text-on-surface font-body text-body-md focus:border-primary focus:ring-primary"
+            >
+          </label>
+          <button
+            type="submit"
+            class="inline-flex items-center justify-center min-h-touch-target px-gutter-xl py-gutter-md rounded-full bg-ink-cta text-on-ink-cta hover:opacity-90 transition-colors duration-state-change"
+          >
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Save habit</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Fixed 5-Destination Thumb-Friendly Bottom Tab Bar (Shell Parity) -->
+    <nav
+      aria-label="Primary navigation"
+      class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface border-t-2 border-outline-variant px-gutter-xs pt-gutter-xs pb-gutter-sm"
+    >
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a
+            href="../today-hub/TodayHub.html"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">today</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Today</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="../tasks-manager/DailyTasks.html"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_box</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Tasks</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="#habits"
+            aria-current="page"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md bg-primary-container text-primary py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">loop</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Habits</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="#mood"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">mood</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Mood</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="#money"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">account_balance_wallet</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Money</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    function toggleHabitRow(btn) {
+      var isDone = btn.getAttribute('data-habit-done') === 'true';
+      var nextDone = !isDone;
+      btn.setAttribute('data-habit-done', String(nextDone));
+      var icon = btn.querySelector('.material-symbols-outlined');
+      var row = btn.closest('.habit-row');
+      var title = row.querySelector('.habit-title');
+      var dot = row.querySelector('.today-dot');
+
+      if (nextDone) {
+        icon.textContent = 'check_circle';
+        icon.style.fontVariationSettings = "'FILL' 1";
+        btn.classList.remove('text-primary', 'hover:bg-primary-container');
+        btn.classList.add('text-success', 'hover:bg-success-container');
+        title.classList.remove('text-on-surface');
+        title.classList.add('text-on-surface-variant', 'line-through');
+        if (dot) {
+          dot.classList.remove('border', 'border-outline', 'bg-surface');
+          dot.classList.add('bg-success');
+        }
+      } else {
+        icon.textContent = 'radio_button_unchecked';
+        icon.style.fontVariationSettings = "'FILL' 0";
+        btn.classList.remove('text-success', 'hover:bg-success-container');
+        btn.classList.add('text-primary', 'hover:bg-primary-container');
+        title.classList.remove('text-on-surface-variant', 'line-through');
+        title.classList.add('text-on-surface');
+        if (dot) {
+          dot.classList.remove('bg-success');
+          dot.classList.add('border', 'border-outline', 'bg-surface');
+        }
+      }
+      refreshHabitCounts();
+    }
+
+    function refreshHabitCounts() {
+      var btns = document.querySelectorAll('.habit-toggle-btn');
+      var total = btns.length;
+      var done = 0;
+      btns.forEach(function (b) {
+        if (b.getAttribute('data-habit-done') === 'true') done++;
+      });
+      var left = total - done;
+      document.getElementById('streak-today-count').textContent = done + ' / ' + total;
+      document.getElementById('habits-remaining-label').textContent = left === 0 ? 'All done today' : left + ' left today';
+    }
+
+    function toggleHabitSheet() {
+      var sheet = document.getElementById('habit-sheet');
+      sheet.hidden = !sheet.hidden;
+    }
+
+    function submitNewHabit(e) {
+      e.preventDefault();
+      var input = document.getElementById('new-habit-title');
+      var title = input.value.trim();
+      if (!title) return;
+
+      var list = document.getElementById('habit-tracker-list');
+      var li = document.createElement('li');
+      li.className = 'habit-row min-h-touch-target flex items-center justify-between gap-gutter-md py-gutter-md';
+      li.innerHTML =
+        '<div class="flex flex-col gap-gutter-xs">' +
+        '  <span data-design-text-token="body-md" class="habit-title font-body text-body-md text-on-surface"></span>' +
+        '  <div class="flex items-center gap-gutter-sm">' +
+        '    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">New · 0d streak</span>' +
+        '    <div class="flex items-center gap-gutter-xs">' +
+        '      <span class="today-dot w-2 h-2 rounded-full border border-outline bg-surface"></span>' +
+        '    </div>' +
+        '  </div>' +
+        '</div>' +
+        '<button type="button" data-habit-done="false" onclick="toggleHabitRow(this)" aria-label="Complete habit" class="habit-toggle-btn inline-flex items-center justify-center w-touch-target h-touch-target rounded-full text-primary hover:bg-primary-container transition-colors duration-state-change shrink-0">' +
+        '  <span class="material-symbols-outlined text-[24px]" aria-hidden="true">radio_button_unchecked</span>' +
+        '</button>';
+      li.querySelector('.habit-title').textContent = title;
+      list.appendChild(li);
+
+      input.value = '';
+      refreshHabitCounts();
+      toggleHabitSheet();
+    }
+  </script>
+</body>
+</html>

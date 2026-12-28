@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Life — Daily Task &amp; To-Do Manager</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- Compact Mobile Frame (375px–390px iPhone SE / 13 mini) with subtle left notebook spine -->
+  <div class="min-h-screen w-full max-w-[390px] mx-auto bg-surface border-l-2 border-outline-variant flex flex-col relative">
+
+    <!-- Top Consolidated Perimeter Row (48px touch target) -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-sm flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">LIFE · DEC 27</span>
+      </div>
+      <button
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Add new task"
+        onclick="toggleTaskSheet()"
+        class="inline-flex items-center justify-center w-touch-target h-touch-target rounded-full border border-outline-variant bg-surface text-primary hover:bg-primary-container active:scale-[0.96] transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add</span>
+      </button>
+    </header>
+
+    <!-- Main Scrollable Content (cleared for fixed bottom tab bar) -->
+    <main class="flex-1 px-page-margin pb-[104px] flex flex-col gap-section">
+
+      <!-- Editorial Page Header with Freehand Marker Underline -->
+      <section aria-labelledby="tasks-page-heading" class="pt-gutter-xs flex flex-col gap-gutter-sm">
+        <h1
+          id="tasks-page-heading"
+          data-component-id="typography-display"
+          data-component-type="typography"
+          data-component-variant="display"
+          data-design-text-token="display-lg-mobile"
+          class="font-display text-display-lg-mobile text-on-surface text-balance"
+        >
+          Daily
+          <span class="relative inline-block italic text-primary px-gutter-xs">
+            Tasks
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 110 14"
+              fill="none"
+              class="pointer-events-none absolute left-0 -bottom-1 w-full h-3 text-primary"
+            >
+              <path
+                d="M3 9C28 3 78 3 106 8"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+        </h1>
+        <p id="tasks-summary-copy" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+          Two focus items left for Sunday, plus three queued for the week ahead.
+        </p>
+      </section>
+
+      <!-- Thumb-Friendly Filter Chips (44px+ touch targets) -->
+      <section aria-label="Filter tasks" class="flex flex-wrap gap-gutter-sm" role="group">
+        <button
+          data-component-id="chip-filter-selected"
+          data-component-type="chip"
+          data-component-variant="filter"
+          data-filter="all"
+          aria-pressed="true"
+          type="button"
+          onclick="setTaskFilter('all', this)"
+          class="filter-chip inline-flex items-center justify-center min-h-[44px] px-gutter-lg py-gutter-sm rounded-full border border-ink-cta bg-ink-cta text-on-ink-cta transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <span id="filter-label-all" data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">All (6)</span>
+        </button>
+
+        <button
+          data-component-id="chip-action"
+          data-component-type="chip"
+          data-component-variant="filter"
+          data-filter="today"
+          aria-pressed="false"
+          type="button"
+          onclick="setTaskFilter('today', this)"
+          class="filter-chip inline-flex items-center justify-center min-h-[44px] px-gutter-lg py-gutter-sm rounded-full border border-outline-variant bg-surface text-on-surface hover:border-primary hover:bg-primary-container transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <span id="filter-label-today" data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">Today (3)</span>
+        </button>
+
+        <button
+          data-component-id="chip-action"
+          data-component-type="chip"
+          data-component-variant="filter"
+          data-filter="upcoming"
+          aria-pressed="false"
+          type="button"
+          onclick="setTaskFilter('upcoming', this)"
+          class="filter-chip inline-flex items-center justify-center min-h-[44px] px-gutter-lg py-gutter-sm rounded-full border border-outline-variant bg-surface text-on-surface hover:border-primary hover:bg-primary-container transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <span id="filter-label-upcoming" data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">Upcoming (3)</span>
+        </button>
+
+        <button
+          data-component-id="chip-action"
+          data-component-type="chip"
+          data-component-variant="filter"
+          data-filter="done"
+          aria-pressed="false"
+          type="button"
+          onclick="setTaskFilter('done', this)"
+          class="filter-chip inline-flex items-center justify-center min-h-[44px] px-gutter-lg py-gutter-sm rounded-full border border-outline-variant bg-surface text-on-surface hover:border-primary hover:bg-primary-container transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <span id="filter-label-done" data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">Done (1)</span>
+        </button>
+      </section>
+
+      <!-- Section 1: Today · Focus -->
+      <section id="section-today" aria-labelledby="today-group-heading" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 id="today-group-heading" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">
+            TODAY · FOCUS
+          </h2>
+          <span id="today-open-count" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">2 left</span>
+        </div>
+
+        <fieldset
+          id="today-task-list"
+          data-component-id="checkbox-group"
+          data-component-type="checkbox"
+          data-component-variant="group"
+          class="divide-y divide-outline-variant border-t border-b border-outline-variant"
+        >
+          <legend class="sr-only">Today focus tasks</legend>
+
+          <label data-bucket="today" class="task-row flex items-center justify-between gap-gutter-md min-h-touch-target py-gutter-md cursor-pointer select-none">
+            <span class="flex items-center gap-gutter-md">
+              <input
+                type="checkbox"
+                name="task"
+                value="invoice"
+                onchange="toggleTaskItem(this)"
+                class="task-cb w-6 h-6 rounded-sm border-2 border-primary text-primary bg-surface focus:ring-primary focus:ring-offset-surface cursor-pointer"
+              >
+              <span class="flex flex-col">
+                <span data-design-text-token="body-md" class="task-title font-body text-body-md text-on-surface">Send studio invoice to Maya</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Work · Due 6 PM</span>
+              </span>
+            </span>
+            <span data-design-text-token="label-sm" class="task-badge font-label text-label-sm text-warning shrink-0">Due soon</span>
+          </label>
+
+          <label data-bucket="today" class="task-row flex items-center justify-between gap-gutter-md min-h-touch-target py-gutter-md cursor-pointer select-none">
+            <span class="flex items-center gap-gutter-md">
+              <input
+                type="checkbox"
+                name="task"
+                value="retainer"
+                onchange="toggleTaskItem(this)"
+                class="task-cb w-6 h-6 rounded-sm border-2 border-primary text-primary bg-surface focus:ring-primary focus:ring-offset-surface cursor-pointer"
+              >
+              <span class="flex flex-col">
+                <span data-design-text-token="body-md" class="task-title font-body text-body-md text-on-surface">Outline Q1 retainer scope</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Work · 30 min</span>
+              </span>
+            </span>
+            <span data-design-text-token="label-sm" class="task-badge font-label text-label-sm text-on-surface-variant shrink-0">Today</span>
+          </label>
+
+          <label data-bucket="today" class="task-row flex items-center justify-between gap-gutter-md min-h-touch-target py-gutter-md cursor-pointer select-none">
+            <span class="flex items-center gap-gutter-md">
+              <input
+                type="checkbox"
+                name="task"
+                value="walk"
+                checked
+                onchange="toggleTaskItem(this)"
+                class="task-cb w-6 h-6 rounded-sm border-2 border-primary text-primary bg-surface focus:ring-primary focus:ring-offset-surface cursor-pointer"
+              >
+              <span class="flex flex-col">
+                <span data-design-text-token="body-md" class="task-title font-body text-body-md text-on-surface-variant line-through">20-minute evening walk</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Wellness</span>
+              </span>
+            </span>
+            <span data-design-text-token="label-sm" class="task-badge font-label text-label-sm text-success shrink-0">Done</span>
+          </label>
+        </fieldset>
+      </section>
+
+      <!-- Section 2: Upcoming · This Week -->
+      <section id="section-upcoming" aria-labelledby="upcoming-group-heading" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 id="upcoming-group-heading" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">
+            UPCOMING · THIS WEEK
+          </h2>
+          <span id="upcoming-open-count" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">3 queued</span>
+        </div>
+
+        <fieldset
+          id="upcoming-task-list"
+          data-component-id="checkbox-group"
+          data-component-type="checkbox"
+          data-component-variant="group"
+          class="divide-y divide-outline-variant border-t border-b border-outline-variant"
+        >
+          <legend class="sr-only">Upcoming tasks this week</legend>
+
+          <label data-bucket="upcoming" class="task-row flex items-center justify-between gap-gutter-md min-h-touch-target py-gutter-md cursor-pointer select-none">
+            <span class="flex items-center gap-gutter-md">
+              <input
+                type="checkbox"
+                name="task"
+                value="tax"
+                onchange="toggleTaskItem(this)"
+                class="task-cb w-6 h-6 rounded-sm border-2 border-primary text-primary bg-surface focus:ring-primary focus:ring-offset-surface cursor-pointer"
+              >
+              <span class="flex flex-col">
+                <span data-design-text-token="body-md" class="task-title font-body text-body-md text-on-surface">Review December tax receipts</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Money · Mon</span>
+              </span>
+            </span>
+            <span data-design-text-token="label-sm" class="task-badge font-label text-label-sm text-on-surface-variant shrink-0">Mon</span>
+          </label>
+
+          <label data-bucket="upcoming" class="task-row flex items-center justify-between gap-gutter-md min-h-touch-target py-gutter-md cursor-pointer select-none">
+            <span class="flex items-center gap-gutter-md">
+              <input
+                type="checkbox"
+                name="task"
+                value="deck"
+                onchange="toggleTaskItem(this)"
+                class="task-cb w-6 h-6 rounded-sm border-2 border-primary text-primary bg-surface focus:ring-primary focus:ring-offset-surface cursor-pointer"
+              >
+              <span class="flex flex-col">
+                <span data-design-text-token="body-md" class="task-title font-body text-body-md text-on-surface">Deliver brand deck to Alex</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Studio · Tue</span>
+              </span>
+            </span>
+            <span data-design-text-token="label-sm" class="task-badge font-label text-label-sm text-on-surface-variant shrink-0">Tue</span>
+          </label>
+
+          <label data-bucket="upcoming" class="task-row flex items-center justify-between gap-gutter-md min-h-touch-target py-gutter-md cursor-pointer select-none">
+            <span class="flex items-center gap-gutter-md">
+              <input
+                type="checkbox"
+                name="task"
+                value="dentist"
+                onchange="toggleTaskItem(this)"
+                class="task-cb w-6 h-6 rounded-sm border-2 border-primary text-primary bg-surface focus:ring-primary focus:ring-offset-surface cursor-pointer"
+              >
+              <span class="flex flex-col">
+                <span data-design-text-token="body-md" class="task-title font-body text-body-md text-on-surface">Book dentist checkup</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Health · Wed</span>
+              </span>
+            </span>
+            <span data-design-text-token="label-sm" class="task-badge font-label text-label-sm text-on-surface-variant shrink-0">Wed</span>
+          </label>
+        </fieldset>
+      </section>
+
+      <!-- Thumb-Reachable Primary Action -->
+      <div class="pt-gutter-xs">
+        <button
+          data-component-id="button-primary"
+          data-component-type="button"
+          data-component-variant="primary"
+          type="button"
+          onclick="toggleTaskSheet()"
+          class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-touch-target px-gutter-xl py-gutter-md rounded-full bg-ink-cta text-on-ink-cta hover:opacity-90 active:scale-[0.98] transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Add new task</span>
+        </button>
+      </div>
+
+    </main>
+
+    <!-- Quick Add Task Sheet (Hidden by default) -->
+    <div id="task-sheet" hidden class="fixed inset-0 z-40 flex items-end justify-center bg-ink-cta/40">
+      <div class="w-full max-w-[390px] bg-surface border-t-2 border-primary px-page-margin pt-gutter-lg pb-gutter-xl flex flex-col gap-gutter-lg rounded-t-lg">
+        <div class="flex items-center justify-between">
+          <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Add a task</h3>
+          <button
+            type="button"
+            aria-label="Close add task"
+            onclick="toggleTaskSheet()"
+            class="inline-flex items-center justify-center w-touch-target h-touch-target rounded-full text-on-surface hover:bg-surface-container"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <form onsubmit="submitNewTask(event)" class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-primary">Task title</span>
+            <input
+              id="new-task-title"
+              type="text"
+              placeholder="Prepare January moodboard"
+              required
+              class="min-h-touch-target px-gutter-md rounded-md border border-outline bg-surface-container-low text-on-surface font-body text-body-md focus:border-primary focus:ring-primary"
+            >
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-primary">Schedule</span>
+            <select
+              id="new-task-bucket"
+              class="min-h-touch-target px-gutter-md rounded-md border border-outline bg-surface-container-low text-on-surface font-body text-body-md focus:border-primary focus:ring-primary"
+            >
+              <option value="today">Today · Focus</option>
+              <option value="upcoming">Upcoming · This Week</option>
+            </select>
+          </label>
+          <button
+            type="submit"
+            class="inline-flex items-center justify-center min-h-touch-target px-gutter-xl py-gutter-md rounded-full bg-ink-cta text-on-ink-cta hover:opacity-90 transition-colors duration-state-change"
+          >
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Save task</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Fixed 5-Destination Thumb-Friendly Bottom Tab Bar (Shell Parity) -->
+    <nav
+      aria-label="Primary navigation"
+      class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface border-t-2 border-outline-variant px-gutter-xs pt-gutter-xs pb-gutter-sm"
+    >
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a
+            href="../today-hub/TodayHub.html"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">today</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Today</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="#tasks"
+            aria-current="page"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md bg-primary-container text-primary py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_box</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Tasks</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="#habits"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">loop</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Habits</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="#mood"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">mood</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Mood</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="#money"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">account_balance_wallet</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Money</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    var currentFilter = 'all';
+
+    function setTaskFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-chip').forEach(function (chip) {
+        chip.setAttribute('aria-pressed', 'false');
+        chip.classList.remove('border-ink-cta', 'bg-ink-cta', 'text-on-ink-cta');
+        chip.classList.add('border-outline-variant', 'bg-surface', 'text-on-surface');
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.classList.remove('border-outline-variant', 'bg-surface', 'text-on-surface');
+      btn.classList.add('border-ink-cta', 'bg-ink-cta', 'text-on-ink-cta');
+      applyFilter();
+    }
+
+    function applyFilter() {
+      var rows = document.querySelectorAll('.task-row');
+      var todayVisible = 0;
+      var upcomingVisible = 0;
+      rows.forEach(function (row) {
+        var bucket = row.getAttribute('data-bucket');
+        var checked = row.querySelector('.task-cb').checked;
+        var show = false;
+        if (currentFilter === 'all') show = true;
+        else if (currentFilter === 'today') show = bucket === 'today';
+        else if (currentFilter === 'upcoming') show = bucket === 'upcoming';
+        else if (currentFilter === 'done') show = checked;
+
+        row.hidden = !show;
+        if (show && bucket === 'today') todayVisible++;
+        if (show && bucket === 'upcoming') upcomingVisible++;
+      });
+      document.getElementById('section-today').hidden = todayVisible === 0;
+      document.getElementById('section-upcoming').hidden = upcomingVisible === 0;
+    }
+
+    function toggleTaskItem(cb) {
+      var row = cb.closest('.task-row');
+      var title = row.querySelector('.task-title');
+      var badge = row.querySelector('.task-badge');
+      if (cb.checked) {
+        title.classList.remove('text-on-surface');
+        title.classList.add('text-on-surface-variant', 'line-through');
+        badge.textContent = 'Done';
+        badge.classList.remove('text-warning', 'text-on-surface-variant');
+        badge.classList.add('text-success');
+      } else {
+        title.classList.remove('text-on-surface-variant', 'line-through');
+        title.classList.add('text-on-surface');
+        badge.textContent = row.getAttribute('data-bucket') === 'today' ? 'Today' : 'This week';
+        badge.classList.remove('text-success', 'text-warning');
+        badge.classList.add('text-on-surface-variant');
+      }
+      refreshCounts();
+      applyFilter();
+    }
+
+    function refreshCounts() {
+      var rows = document.querySelectorAll('.task-row');
+      var total = rows.length;
+      var todayTotal = 0, todayOpen = 0, upcomingTotal = 0, upcomingOpen = 0, doneTotal = 0;
+      rows.forEach(function (row) {
+        var bucket = row.getAttribute('data-bucket');
+        var checked = row.querySelector('.task-cb').checked;
+        if (checked) doneTotal++;
+        if (bucket === 'today') {
+          todayTotal++;
+          if (!checked) todayOpen++;
+        } else {
+          upcomingTotal++;
+          if (!checked) upcomingOpen++;
+        }
+      });
+      document.getElementById('filter-label-all').textContent = 'All (' + total + ')';
+      document.getElementById('filter-label-today').textContent = 'Today (' + todayTotal + ')';
+      document.getElementById('filter-label-upcoming').textContent = 'Upcoming (' + upcomingTotal + ')';
+      document.getElementById('filter-label-done').textContent = 'Done (' + doneTotal + ')';
+      document.getElementById('today-open-count').textContent = todayOpen + ' left';
+      document.getElementById('upcoming-open-count').textContent = upcomingOpen + ' queued';
+    }
+
+    function toggleTaskSheet() {
+      var sheet = document.getElementById('task-sheet');
+      sheet.hidden = !sheet.hidden;
+    }
+
+    function submitNewTask(e) {
+      e.preventDefault();
+      var titleInput = document.getElementById('new-task-title');
+      var bucketSelect = document.getElementById('new-task-bucket');
+      var title = titleInput.value.trim();
+      var bucket = bucketSelect.value;
+      if (!title) return;
+
+      var targetList = bucket === 'today' ? document.getElementById('today-task-list') : document.getElementById('upcoming-task-list');
+      var label = document.createElement('label');
+      label.setAttribute('data-bucket', bucket);
+      label.className = 'task-row flex items-center justify-between gap-gutter-md min-h-touch-target py-gutter-md cursor-pointer select-none';
+      label.innerHTML =
+        '<span class="flex items-center gap-gutter-md">' +
+        '  <input type="checkbox" name="task" onchange="toggleTaskItem(this)" class="task-cb w-6 h-6 rounded-sm border-2 border-primary text-primary bg-surface focus:ring-primary focus:ring-offset-surface cursor-pointer">' +
+        '  <span class="flex flex-col">' +
+        '    <span data-design-text-token="body-md" class="task-title font-body text-body-md text-on-surface"></span>' +
+        '    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">' + (bucket === 'today' ? 'Today' : 'This week') + '</span>' +
+        '  </span>' +
+        '</span>' +
+        '<span data-design-text-token="label-sm" class="task-badge font-label text-label-sm text-on-surface-variant shrink-0">' + (bucket === 'today' ? 'Today' : 'Queued') + '</span>';
+      label.querySelector('.task-title').textContent = title;
+      targetList.appendChild(label);
+
+      titleInput.value = '';
+      refreshCounts();
+      applyFilter();
+      toggleTaskSheet();
+    }
+  </script>
+</body>
+</html>

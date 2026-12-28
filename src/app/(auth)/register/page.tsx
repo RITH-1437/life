@@ -1,7 +1,8 @@
+import type { Metadata } from "next";
+import { AuthForm } from "@/components/app/auth-form";
+
+export const metadata: Metadata = { title: "Create account" };
+
 export default function RegisterPage() {
-  return (
-    <main className="p-8">
-      <h1 className="text-2xl font-semibold">Register</h1>
-    </main>
-  );
+  return <AuthForm mode="register" />;
 }

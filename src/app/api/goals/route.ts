@@ -2,10 +2,10 @@ import { and, desc, eq, type SQL } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import {
   handleDbError,
-  isValidUuid,
   parseJsonBody,
   parsePagination,
 } from "@/lib/api";
+import { requireUser } from "@/lib/auth/require-user";
 import { db } from "@/lib/neon";
 import { goals } from "@/schema/schema";
 import {
@@ -15,28 +15,21 @@ import {
   validateStatus,
   validateTargetDate,
   validateTitle,
-  validateUserId,
 } from "./validation";
 
 export async function GET(request: NextRequest) {
+  const session = await requireUser(request);
+  if (!session.ok) {
+    return session.response;
+  }
+
   const { searchParams } = request.nextUrl;
   const pagination = parsePagination(searchParams);
   if (!pagination.ok) {
     return pagination.response;
   }
 
-  const conditions: SQL[] = [];
-
-  const rawUserId = searchParams.get("userId");
-  if (rawUserId !== null) {
-    if (!isValidUuid(rawUserId)) {
-      return NextResponse.json(
-        { error: "userId must be a valid UUID" },
-        { status: 400 },
-      );
-    }
-    conditions.push(eq(goals.userId, rawUserId));
-  }
+  const conditions: SQL[] = [eq(goals.userId, session.userId)];
 
   const rawStatus = searchParams.get("status");
   if (rawStatus !== null) {
@@ -51,7 +44,7 @@ export async function GET(request: NextRequest) {
     const rows = await db
       .select(goalColumns)
       .from(goals)
-      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .where(and(...conditions))
       .orderBy(desc(goals.createdAt), desc(goals.id))
       .limit(pagination.limit)
       .offset(pagination.offset);
@@ -73,17 +66,17 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const session = await requireUser(request);
+  if (!session.ok) {
+    return session.response;
+  }
+
   const parsed = await parseJsonBody(request);
   if (!parsed.ok) {
     return parsed.response;
   }
 
   const { data } = parsed;
-
-  const userIdResult = validateUserId(data.userId);
-  if (!userIdResult.ok) {
-    return NextResponse.json({ error: userIdResult.error }, { status: 400 });
-  }
 
   const titleResult = validateTitle(data.title);
   if (!titleResult.ok) {
@@ -139,7 +132,7 @@ export async function POST(request: NextRequest) {
     const [created] = await db
       .insert(goals)
       .values({
-        userId: userIdResult.value,
+        userId: session.userId,
         title: titleResult.value,
         ...(description !== undefined ? { description } : {}),
         ...(targetDate !== undefined ? { targetDate } : {}),

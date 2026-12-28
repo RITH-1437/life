@@ -1,6 +1,7 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { handleDbError, isValidUuid, parseJsonBody } from "@/lib/api";
+import { requireUser } from "@/lib/auth/require-user";
 import { db } from "@/lib/neon";
 import { goals } from "@/schema/schema";
 import {
@@ -16,7 +17,12 @@ type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
-export async function GET(_request: NextRequest, context: RouteContext) {
+export async function GET(request: NextRequest, context: RouteContext) {
+  const session = await requireUser(request);
+  if (!session.ok) {
+    return session.response;
+  }
+
   const { id } = await context.params;
   if (!isValidUuid(id)) {
     return NextResponse.json({ error: "Invalid goal id" }, { status: 400 });
@@ -26,7 +32,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     const [goal] = await db
       .select(goalColumns)
       .from(goals)
-      .where(eq(goals.id, id))
+      .where(and(eq(goals.id, id), eq(goals.userId, session.userId)))
       .limit(1);
 
     if (!goal) {
@@ -40,6 +46,11 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 }
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
+  const session = await requireUser(request);
+  if (!session.ok) {
+    return session.response;
+  }
+
   const { id } = await context.params;
   if (!isValidUuid(id)) {
     return NextResponse.json({ error: "Invalid goal id" }, { status: 400 });
@@ -122,7 +133,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     const [updated] = await db
       .update(goals)
       .set(updates)
-      .where(eq(goals.id, id))
+      .where(and(eq(goals.id, id), eq(goals.userId, session.userId)))
       .returning(goalColumns);
 
     if (!updated) {
@@ -135,7 +146,12 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   }
 }
 
-export async function DELETE(_request: NextRequest, context: RouteContext) {
+export async function DELETE(request: NextRequest, context: RouteContext) {
+  const session = await requireUser(request);
+  if (!session.ok) {
+    return session.response;
+  }
+
   const { id } = await context.params;
   if (!isValidUuid(id)) {
     return NextResponse.json({ error: "Invalid goal id" }, { status: 400 });
@@ -144,7 +160,7 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
   try {
     const [deleted] = await db
       .delete(goals)
-      .where(eq(goals.id, id))
+      .where(and(eq(goals.id, id), eq(goals.userId, session.userId)))
       .returning(goalColumns);
 
     if (!deleted) {

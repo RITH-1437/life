@@ -1,6 +1,7 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { handleDbError, isValidUuid, parseJsonBody } from "@/lib/api";
+import { requireUser } from "@/lib/auth/require-user";
 import { db } from "@/lib/neon";
 import { goals, tasks } from "@/schema/schema";
 import {
@@ -15,7 +16,12 @@ type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
-export async function GET(_request: NextRequest, context: RouteContext) {
+export async function GET(request: NextRequest, context: RouteContext) {
+  const session = await requireUser(request);
+  if (!session.ok) {
+    return session.response;
+  }
+
   const { id } = await context.params;
   if (!isValidUuid(id)) {
     return NextResponse.json({ error: "Invalid task id" }, { status: 400 });
@@ -25,7 +31,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     const [task] = await db
       .select(taskColumns)
       .from(tasks)
-      .where(eq(tasks.id, id))
+      .where(and(eq(tasks.id, id), eq(tasks.userId, session.userId)))
       .limit(1);
 
     if (!task) {
@@ -39,6 +45,11 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 }
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
+  const session = await requireUser(request);
+  if (!session.ok) {
+    return session.response;
+  }
+
   const { id } = await context.params;
   if (!isValidUuid(id)) {
     return NextResponse.json({ error: "Invalid task id" }, { status: 400 });
@@ -105,9 +116,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   try {
     if (updates.goalId !== undefined && updates.goalId !== null) {
       const [existingTask] = await db
-        .select({ id: tasks.id, userId: tasks.userId })
+        .select({ id: tasks.id })
         .from(tasks)
-        .where(eq(tasks.id, id))
+        .where(and(eq(tasks.id, id), eq(tasks.userId, session.userId)))
         .limit(1);
 
       if (!existingTask) {
@@ -115,9 +126,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       }
 
       const [goal] = await db
-        .select({ id: goals.id, userId: goals.userId })
+        .select({ id: goals.id })
         .from(goals)
-        .where(eq(goals.id, updates.goalId))
+        .where(and(eq(goals.id, updates.goalId), eq(goals.userId, session.userId)))
         .limit(1);
 
       if (!goal) {
@@ -126,19 +137,12 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
           { status: 400 },
         );
       }
-
-      if (goal.userId !== existingTask.userId) {
-        return NextResponse.json(
-          { error: "goalId must belong to the same user" },
-          { status: 400 },
-        );
-      }
     }
 
     const [updated] = await db
       .update(tasks)
       .set(updates)
-      .where(eq(tasks.id, id))
+      .where(and(eq(tasks.id, id), eq(tasks.userId, session.userId)))
       .returning(taskColumns);
 
     if (!updated) {
@@ -153,7 +157,12 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   }
 }
 
-export async function DELETE(_request: NextRequest, context: RouteContext) {
+export async function DELETE(request: NextRequest, context: RouteContext) {
+  const session = await requireUser(request);
+  if (!session.ok) {
+    return session.response;
+  }
+
   const { id } = await context.params;
   if (!isValidUuid(id)) {
     return NextResponse.json({ error: "Invalid task id" }, { status: 400 });
@@ -162,7 +171,7 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
   try {
     const [deleted] = await db
       .delete(tasks)
-      .where(eq(tasks.id, id))
+      .where(and(eq(tasks.id, id), eq(tasks.userId, session.userId)))
       .returning(taskColumns);
 
     if (!deleted) {

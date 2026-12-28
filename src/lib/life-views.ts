@@ -1,7 +1,7 @@
 // Pure functions that turn API rows into what the screens display.
 import { addDays, clockTime, dayKey, formatDate, fromDayKey, shortDate, streakLength } from "@/lib/dates";
 import type {
-  Energy, Expense, Goal, GoalRecord, Habit, HabitLogRecord, HabitRecord, JournalEntry,
+  Energy, Expense, Goal, GoalRecord, Habit, HabitLogRecord, HabitRecord, Income, JournalEntry,
   JournalRecord, Mood, Task, TaskRecord, TransactionRecord,
 } from "@/types/life";
 
@@ -93,6 +93,29 @@ export function expenseViews(records: TransactionRecord[], today: string): Expen
       detail: `${r.category ?? "Expense"} · ${clockTime(new Date(r.createdAt))}`,
       cents: Math.round(Number(r.amount) * 100),
     }));
+}
+
+export function incomeViews(records: TransactionRecord[], now: Date): Income[] {
+  const today = dayKey(now);
+  return [...records]
+    .sort((a, b) => b.transactionDate.localeCompare(a.transactionDate) || b.createdAt.localeCompare(a.createdAt))
+    .filter((r) => r.type === "income")
+    .map((r) => {
+      const dateLabel =
+        r.transactionDate === today ? "Today" : shortDate(fromDayKey(r.transactionDate));
+      return {
+        id: r.id,
+        note: r.description ?? "Payroll",
+        detail: `${r.category ?? "Payroll"} · ${dateLabel}`,
+        cents: Math.round(Number(r.amount) * 100),
+      };
+    });
+}
+
+export function totalTransactionCents(records: TransactionRecord[], type: "income" | "expense") {
+  return records
+    .filter((r) => r.type === type)
+    .reduce((sum, r) => sum + Math.round(Number(r.amount) * 100), 0);
 }
 
 // The journals table has no energy column, so both are stored in `mood`: "Calm · Steady".

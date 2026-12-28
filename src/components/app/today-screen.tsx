@@ -7,9 +7,9 @@ import { PulseBand } from "@/components/ui/pulse-band";
 import { ruledList, Section } from "@/components/ui/section";
 import { formatDate, weekday } from "@/lib/dates";
 import { countWord, money } from "@/lib/format";
-import { DAILY_CAP_CENTS } from "@/lib/life-views";
 import { ExpenseSheet } from "./expense-sheet";
 import { HabitRow } from "./habit-row";
+import { IncomeSheet } from "./income-sheet";
 import { useLife } from "./life-provider";
 import { MoodPicker } from "./mood-picker";
 import { PageHeading, Screen } from "./screen";
@@ -18,8 +18,9 @@ import { TaskRow } from "./task-row";
 const empty = "py-gutter-md text-body-md text-on-surface-variant";
 
 export function TodayScreen() {
-  const { now, tasks, habits, goals, mood, spentCents, leftCents, toggleTask, toggleHabit } = useLife();
+  const { now, tasks, habits, goals, mood, incomeCents, spentCents, leftCents, toggleTask, toggleHabit } = useLife();
   const [logging, setLogging] = useState(false);
+  const [addingIncome, setAddingIncome] = useState(false);
 
   const todays = tasks.filter((t) => t.bucket === "today");
   // With more than three, open tasks take priority over finished ones.
@@ -85,7 +86,7 @@ export function TodayScreen() {
         </ul>
       </Section>
 
-      <Section title="Money & goals" aside={`${formatDate(now, { month: "short" })} cap $${DAILY_CAP_CENTS / 100}/day`}>
+      <Section title="Money & goals" aside={`${formatDate(now, { month: "short" })} payroll ${money(incomeCents)}`}>
         <ul className={ruledList}>
           {goal ? (
             <li className="flex min-h-touch-target items-center justify-between gap-gutter-md py-gutter-md">
@@ -103,17 +104,27 @@ export function TodayScreen() {
             <div className="flex flex-col gap-gutter-xs">
               <span className="text-body-md">Today&apos;s spend</span>
               <span className="text-label-sm tabular-nums text-on-surface-variant">
-                {money(spentCents)} spent · {money(leftCents)} left
+                {money(spentCents)} spent · {leftCents < 0 ? `-${money(Math.abs(leftCents))}` : money(leftCents)} left
               </span>
             </div>
-            <PrimaryButton className="shrink-0 px-gutter-lg py-gutter-sm" onClick={() => setLogging(true)}>
-              Log expense
-            </PrimaryButton>
+            <div className="flex shrink-0 items-center gap-gutter-xs">
+              <button
+                type="button"
+                onClick={() => setAddingIncome(true)}
+                className="inline-flex min-h-touch-target items-center rounded-full border border-outline-variant bg-surface-container-low px-gutter-md text-label-lg text-primary hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                + Payroll
+              </button>
+              <PrimaryButton className="shrink-0 px-gutter-lg py-gutter-sm" onClick={() => setLogging(true)}>
+                Log
+              </PrimaryButton>
+            </div>
           </li>
         </ul>
       </Section>
 
       <ExpenseSheet open={logging} onClose={() => setLogging(false)} />
+      <IncomeSheet open={addingIncome} onClose={() => setAddingIncome(false)} />
     </Screen>
   );
 }

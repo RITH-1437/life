@@ -20,13 +20,12 @@ interface Data {
 }
 
 async function fetchData(): Promise<Data> {
-  const today = dayKey(new Date());
   const [tasks, habits, logs, journals, transactions, goals] = await Promise.all([
     apiList<TaskRecord>("tasks"),
     apiList<HabitRecord>("habits"),
     apiList<HabitLogRecord>("habit-logs"),
     apiList<JournalRecord>("journals"),
-    apiList<TransactionRecord>("transactions", { fromDate: today, toDate: today }),
+    apiList<TransactionRecord>("transactions"),
     apiList<GoalRecord>("goals"),
   ]);
   return { tasks, habits, logs, journals, transactions, goals };
@@ -105,6 +104,9 @@ function useLifeStore(data: Data, setData: React.Dispatch<React.SetStateAction<D
   }
 
   const expenses = views.expenseViews(data.transactions, today);
+  const incomes = views.incomeViews(data.transactions, now);
+  const incomeCents = views.totalTransactionCents(data.transactions, "income");
+  const totalSpentCents = views.totalTransactionCents(data.transactions, "expense");
   const spentCents = expenses.reduce((sum, e) => sum + e.cents, 0);
   const reflectionDays = new Set(
     data.journals.filter((j) => j.content).map((j) => dayKey(new Date(j.createdAt))),
@@ -123,8 +125,11 @@ function useLifeStore(data: Data, setData: React.Dispatch<React.SetStateAction<D
     mood: feeling.mood,
     energy: feeling.energy,
     expenses,
+    incomes,
+    incomeCents,
+    totalSpentCents,
     spentCents,
-    leftCents: Math.max(0, views.DAILY_CAP_CENTS - spentCents),
+    leftCents: incomeCents + views.DAILY_CAP_CENTS - totalSpentCents,
 
     setMood: (mood: Mood) => checkIn(mood, feeling.energy),
     setEnergy: (energy: Energy) => checkIn(feeling.mood, energy),
@@ -217,6 +222,18 @@ function useLifeStore(data: Data, setData: React.Dispatch<React.SetStateAction<D
           amount: (cents / 100).toFixed(2),
           description: note,
           transactionDate: dayKey(new Date()),
+        });
+        update((d) => ({ transactions: [...d.transactions, row] }));
+      }),
+
+    addIncome: (note: string, cents: number, transactionDate?: string) =>
+      create(async () => {
+        const row = await api<TransactionRecord>("transactions", "POST", {
+          type: "income",
+          category: "Payroll",
+          amount: (cents / 100).toFixed(2),
+          description: note,
+          transactionDate: transactionDate || dayKey(new Date()),
         });
         update((d) => ({ transactions: [...d.transactions, row] }));
       }),

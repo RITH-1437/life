@@ -89,6 +89,14 @@ export interface Expense {
   cents: number;
 }
 
+export interface Income {
+  id: string;
+  note: string;
+  detail: string;
+  /** Whole cents, to avoid floating point drift. */
+  cents: number;
+}
+
 export interface JournalEntry {
   id: string;
   when: string;

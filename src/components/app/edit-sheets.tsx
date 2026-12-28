@@ -1,7 +1,7 @@
 "use client";
 
 import { Field, inputClass } from "@/components/ui/field";
-import type { Expense, Habit, Task } from "@/types/life";
+import type { Expense, Habit, Income, Task } from "@/types/life";
 import { FormSheet } from "./form-sheet";
 import { useLife } from "./life-provider";
 
@@ -82,6 +82,41 @@ export function EditExpenseSheet({ item, onClose }: Props<Expense>) {
       </Field>
       <Field label="Note">
         <input name="note" required defaultValue={item?.note} className={inputClass} />
+      </Field>
+    </FormSheet>
+  );
+}
+
+export function EditIncomeSheet({ item, onClose }: Props<Income>) {
+  const { updateExpense, deleteExpense } = useLife();
+  return (
+    <FormSheet
+      open={item !== undefined}
+      title="Edit payroll / income"
+      submitLabel="Save changes"
+      onClose={onClose}
+      onSave={async (values) => {
+        const cents = Math.round(Number(values.get("amount")) * 100);
+        const note = String(values.get("note") ?? "").trim();
+        return item && cents > 0 && note ? updateExpense(item.id, note, cents) : false;
+      }}
+      onDelete={async () => (item ? deleteExpense(item.id) : false)}
+      deleteWarning="This removes the deposit from your budget balance."
+    >
+      <Field label="Amount ($)">
+        <input
+          name="amount"
+          type="number"
+          step="0.01"
+          min="0.01"
+          inputMode="decimal"
+          required
+          defaultValue={item && (item.cents / 100).toFixed(2)}
+          className={`${inputClass} tabular-nums`}
+        />
+      </Field>
+      <Field label="Source / Note">
+        <input name="note" required maxLength={255} defaultValue={item?.note} className={inputClass} />
       </Field>
     </FormSheet>
   );

@@ -46,12 +46,13 @@ export function MoneyScreen() {
           {goals.length === 0 && <li className={empty}>No savings goals yet.</li>}
           {goals.map((goal) => {
             const main = goal.id === mainGoal?.id;
+            const pct = Math.max(0, Math.min(100, goal.progress));
             return (
               <li key={goal.id}>
                 <button
                   type="button"
                   onClick={() => setEditing(goal)}
-                  className="flex w-full flex-col gap-gutter-sm py-gutter-md text-left"
+                  className="flex min-h-touch-target w-full flex-col gap-gutter-sm rounded-sm py-gutter-md text-left transition-colors duration-[120ms] hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <span className="flex items-center justify-between gap-gutter-sm">
                     <span className="text-body-md">{goal.title}</span>
@@ -60,13 +61,20 @@ export function MoneyScreen() {
                         main ? "bg-primary-container text-primary" : "bg-surface-container text-on-surface-variant"
                       }`}
                     >
-                      {goal.progress}%
+                      {pct}%
                     </span>
                   </span>
-                  <span className="block h-2 w-full overflow-hidden rounded-full bg-surface-container">
+                  <span
+                    role="progressbar"
+                    aria-label={`${goal.title} progress`}
+                    aria-valuenow={pct}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    className="block h-2 w-full overflow-hidden rounded-full bg-surface-container"
+                  >
                     <span
                       className={`block h-full rounded-full ${main ? "bg-primary" : "bg-secondary"}`}
-                      style={{ width: `${goal.progress}%` }}
+                      style={{ width: `${pct}%` }}
                     />
                   </span>
                   <span className="text-label-sm tabular-nums text-on-surface-variant">{goal.note}</span>
@@ -75,7 +83,11 @@ export function MoneyScreen() {
             );
           })}
         </ul>
-        <button type="button" onClick={() => setAddingGoal(true)} className="min-h-touch-target self-start text-label-lg text-primary underline">
+        <button
+          type="button"
+          onClick={() => setAddingGoal(true)}
+          className="inline-flex min-h-touch-target items-center self-start rounded-sm text-label-lg text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
           Add a goal
         </button>
       </Section>

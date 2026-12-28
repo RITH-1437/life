@@ -34,7 +34,7 @@ export function HabitRow({
               {history.map((hit, day) => (
                 <span
                   key={day}
-                  className={`h-2 w-2 rounded-full ${!hit ? "bg-outline-variant" : done ? "bg-success" : "bg-primary"}`}
+                  className={`h-2 w-2 rounded-full ${hit ? "bg-success" : "bg-outline-variant"}`}
                 />
               ))}
               <span className={`h-2 w-2 rounded-full ${done ? "bg-success" : "border border-outline bg-surface"}`} />
@@ -47,8 +47,8 @@ export function HabitRow({
         type="button"
         onClick={onToggle}
         aria-pressed={done}
-        aria-label={`Complete ${habit.title}`}
-        className={`inline-flex h-touch-target w-touch-target shrink-0 items-center justify-center rounded-full transition-colors duration-[120ms] ${
+        aria-label={done ? `Mark ${habit.title} incomplete` : `Complete ${habit.title}`}
+        className={`inline-flex h-touch-target w-touch-target shrink-0 items-center justify-center rounded-full transition-colors duration-[120ms] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
           done ? "text-success hover:bg-success-container" : "text-primary hover:bg-primary-container"
         }`}
       >

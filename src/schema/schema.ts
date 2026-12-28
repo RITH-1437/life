@@ -129,6 +129,13 @@ export const transactions = pgTable(
   (t) => [index("transactions_user_id_idx").on(t.userId)],
 );
 
+// Small table for Neon Realtime live query demo (primary key required, no RLS).
+export const realtimeNotes = pgTable("realtime_notes", {
+  id: id(),
+  body: text("body").notNull(),
+  createdAt: createdAt(),
+});
+
 // ---------------------------------------------------------------------------
 // Relations (used by db.query.*; the foreign keys above enforce them)
 // ---------------------------------------------------------------------------
@@ -186,3 +193,5 @@ export type Journal = InferSelectModel<typeof journals>;
 export type NewJournal = InferInsertModel<typeof journals>;
 export type Transaction = InferSelectModel<typeof transactions>;
 export type NewTransaction = InferInsertModel<typeof transactions>;
+export type RealtimeNote = InferSelectModel<typeof realtimeNotes>;
+export type NewRealtimeNote = InferInsertModel<typeof realtimeNotes>;

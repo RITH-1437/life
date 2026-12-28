@@ -54,27 +54,43 @@ export function TasksScreen() {
         ))}
       </div>
 
-      {GROUPS.map(({ bucket, title, unit }) => {
-        const visible = tasks.filter((t) => t.bucket === bucket && matches(t, filter));
-        if (visible.length === 0) return null;
-        return (
-          <Section key={bucket} title={title} aside={`${open(bucket)} ${unit}`}>
-            <div className={ruledList}>
-              {visible.map((task) => (
-                <TaskRow
-                  key={task.id}
-                  task={task}
-                  detail={task.detail}
-                  trailing={task.done ? "Done" : task.label}
-                  trailingClass={task.done ? "text-success" : task.overdue ? "text-error" : undefined}
-                  onToggle={() => toggleTask(task.id)}
-                  onEdit={() => setEditingId(task.id)}
-                />
-              ))}
-            </div>
-          </Section>
-        );
-      })}
+      {(() => {
+        const hasVisible = GROUPS.some(({ bucket }) => tasks.some((t) => t.bucket === bucket && matches(t, filter)));
+        if (!hasVisible) {
+          return (
+            <p className="rounded-md border border-dashed border-outline-variant bg-surface-container-low px-gutter-lg py-gutter-xl text-center text-body-md text-on-surface-variant">
+              {filter === "done"
+                ? "No completed tasks yet."
+                : filter === "today"
+                  ? "Nothing left for today."
+                  : filter === "upcoming"
+                    ? "No upcoming tasks queued."
+                    : "No tasks yet. Add your first one below."}
+            </p>
+          );
+        }
+        return GROUPS.map(({ bucket, title, unit }) => {
+          const visible = tasks.filter((t) => t.bucket === bucket && matches(t, filter));
+          if (visible.length === 0) return null;
+          return (
+            <Section key={bucket} title={title} aside={`${open(bucket)} ${unit}`}>
+              <div className={ruledList}>
+                {visible.map((task) => (
+                  <TaskRow
+                    key={task.id}
+                    task={task}
+                    detail={task.detail}
+                    trailing={task.done ? "Done" : task.label}
+                    trailingClass={task.done ? "text-success" : task.overdue ? "text-error" : undefined}
+                    onToggle={() => toggleTask(task.id)}
+                    onEdit={() => setEditingId(task.id)}
+                  />
+                ))}
+              </div>
+            </Section>
+          );
+        });
+      })()}
 
       <PrimaryButton icon="add" className="w-full" onClick={() => setAdding(true)}>
         Add new task
@@ -96,7 +112,7 @@ export function TasksScreen() {
         <Field label="Schedule">
           <select name="bucket" className={inputClass}>
             <option value="today">Today</option>
-            <option value="upcoming">Tomorrow</option>
+            <option value="upcoming">Upcoming</option>
           </select>
         </Field>
       </FormSheet>

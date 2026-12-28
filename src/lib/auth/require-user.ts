@@ -40,7 +40,12 @@ export async function requireUser(request: Request): Promise<Result> {
       const email = user.email.toLowerCase();
       await db
         .insert(users)
-        .values({ id: user.id, email, name: (user.name || email).slice(0, 255) })
+        .values({
+          id: user.id,
+          email,
+          name: (user.name || email).slice(0, 255),
+          avatarUrl: user.image ?? null,
+        })
         .onConflictDoNothing();
       [row] = await find();
     }

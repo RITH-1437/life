@@ -44,6 +44,11 @@ export function HabitsScreen() {
 
       <Section title="Daily rituals" aside={habits.length > 0 && left === 0 ? "All done today" : `${left} left today`}>
         <ul className={ruledList}>
+          {habits.length === 0 && (
+            <li className="py-gutter-lg text-center text-body-md text-on-surface-variant">
+              No habits yet. Add your first daily ritual below.
+            </li>
+          )}
           {habits.map((habit) => (
             <HabitRow key={habit.id} habit={habit} showWeek onToggle={() => toggleHabit(habit.id)} onEdit={() => setEditingId(habit.id)} />
           ))}

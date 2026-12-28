@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { PrimaryButton } from "./button";
 
 /**
@@ -19,22 +19,30 @@ export function SaveForm({
   children: React.ReactNode;
 }) {
   const [pending, setPending] = useState(false);
+  const busyRef = useRef(false);
 
-  async function submit(event: React.SubmitEvent<HTMLFormElement>) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busyRef.current) return;
     const form = event.currentTarget;
+    busyRef.current = true;
     setPending(true);
-    const saved = await onSave(new FormData(form));
-    setPending(false);
+    let saved = false;
+    try {
+      saved = await onSave(new FormData(form));
+    } finally {
+      busyRef.current = false;
+      setPending(false);
+    }
     if (!saved) return;
     form.reset();
     onSaved?.();
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-gutter-md">
+    <form onSubmit={submit} className="flex flex-col gap-gutter-md" aria-busy={pending}>
       {children}
-      <PrimaryButton type="submit" disabled={pending} className="w-full disabled:opacity-60">
+      <PrimaryButton type="submit" disabled={pending} className="w-full">
         {pending ? "Saving…" : submitLabel}
       </PrimaryButton>
     </form>

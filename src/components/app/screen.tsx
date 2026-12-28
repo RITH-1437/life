@@ -16,14 +16,16 @@ export function Screen({
   const { now } = useLife();
   return (
     <>
-      <header className="flex items-center justify-between px-page-margin pb-gutter-sm pt-gutter-lg">
+      <header className="flex items-center justify-between border-b border-outline-variant/60 px-page-margin pb-gutter-sm pt-[max(16px,env(safe-area-inset-top))]">
         <span className="text-label-sm uppercase tracking-wider text-primary">Life · {shortDate(now)}</span>
-        <div className="flex items-center gap-gutter-xs">
+        <div className="flex items-center gap-gutter-sm">
           <SignOutButton />
-          <IconButton {...action} className="border border-outline-variant bg-surface" />
+          <IconButton {...action} title={action.label} className="border border-outline-variant bg-surface" />
         </div>
       </header>
-      <main className="flex flex-1 flex-col gap-section px-page-margin pb-[104px]">{children}</main>
+      <main className="flex flex-1 flex-col gap-section px-page-margin pb-[calc(104px+env(safe-area-inset-bottom))] pt-gutter-md">
+        {children}
+      </main>
     </>
   );
 }

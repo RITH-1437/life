@@ -5,7 +5,7 @@ import type {
   JournalRecord, Mood, Task, TaskRecord, TransactionRecord,
 } from "@/types/life";
 
-export const DAILY_CAP_CENTS = 6500;
+export const DAILY_CAP_CENTS = 0;
 export const MOODS: Mood[] = ["Calm", "Focused", "Tired", "Energized"];
 export const ENERGY_LEVELS: Energy[] = ["Low", "Steady", "High"];
 /** Title of the one-per-day journal row that only records mood and energy. */

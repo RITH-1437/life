@@ -136,6 +136,28 @@ export const realtimeNotes = pgTable("realtime_notes", {
   createdAt: createdAt(),
 });
 
+export const NOTE_CATEGORIES = ["note", "activity", "password", "important"] as const;
+export type NoteCategory = (typeof NOTE_CATEGORIES)[number];
+
+/** Personal notes, activity logs, important info, and encrypted-at-rest secrets/passwords. */
+export const notes = pgTable(
+  "notes",
+  {
+    id: id(),
+    userId: userId(),
+    title: varchar("title", { length: 255 }).notNull(),
+    category: varchar("category", { length: 50, enum: NOTE_CATEGORIES }).notNull().default("note"),
+    isSecret: boolean("is_secret").notNull().default(false),
+    content: text("content").notNull(),
+    pinned: boolean("pinned").notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [index("notes_user_id_idx").on(t.userId)],
+);
+
 // ---------------------------------------------------------------------------
 // Relations (used by db.query.*; the foreign keys above enforce them)
 // ---------------------------------------------------------------------------
@@ -195,3 +217,5 @@ export type Transaction = InferSelectModel<typeof transactions>;
 export type NewTransaction = InferInsertModel<typeof transactions>;
 export type RealtimeNote = InferSelectModel<typeof realtimeNotes>;
 export type NewRealtimeNote = InferInsertModel<typeof realtimeNotes>;
+export type Note = InferSelectModel<typeof notes>;
+export type NewNote = InferInsertModel<typeof notes>;

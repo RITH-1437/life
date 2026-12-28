@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { IconButton } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { shortDate } from "@/lib/dates";
 import { useLife } from "./life-provider";
 import { SignOutButton } from "./sign-out-button";
@@ -19,6 +21,14 @@ export function Screen({
       <header className="flex items-center justify-between border-b border-outline-variant/60 px-page-margin pb-gutter-sm pt-[max(16px,env(safe-area-inset-top))]">
         <span className="text-label-sm uppercase tracking-wider text-primary">life-2027 · {shortDate(now)}</span>
         <div className="flex items-center gap-gutter-sm">
+          <Link
+            href="/notes"
+            aria-label="Notes"
+            title="Notes"
+            className="inline-flex h-touch-target w-touch-target shrink-0 items-center justify-center rounded-full text-primary transition duration-[120ms] hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.96]"
+          >
+            <Icon name="note_alt" className="text-[22px]" />
+          </Link>
           <SignOutButton />
           <IconButton {...action} title={action.label} className="border border-outline-variant bg-surface" />
         </div>

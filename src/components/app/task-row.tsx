@@ -1,3 +1,4 @@
+import { IconButton } from "@/components/ui/button";
 import type { Task } from "@/types/life";
 
 export function TaskRow({
@@ -6,15 +7,17 @@ export function TaskRow({
   trailing,
   trailingClass = "text-on-surface-variant",
   onToggle,
+  onEdit,
 }: {
   task: Task;
   detail?: string;
   trailing: string;
   trailingClass?: string;
   onToggle: () => void;
+  onEdit?: () => void;
 }) {
-  return (
-    <label className="flex min-h-touch-target cursor-pointer select-none items-center justify-between gap-gutter-md py-gutter-md">
+  const row = (
+    <label className="flex min-h-touch-target flex-1 cursor-pointer select-none items-center justify-between gap-gutter-md py-gutter-md">
       <span className="flex items-center gap-gutter-md">
         <input
           type="checkbox"
@@ -31,5 +34,15 @@ export function TaskRow({
       </span>
       <span className={`shrink-0 text-label-sm ${trailingClass}`}>{trailing}</span>
     </label>
+  );
+
+  if (!onEdit) return row;
+
+  // The button sits outside the label, so tapping it never ticks the box.
+  return (
+    <div className="flex items-center gap-gutter-xs">
+      {row}
+      <IconButton icon="edit" label={`Edit ${task.title}`} onClick={onEdit} />
+    </div>
   );
 }

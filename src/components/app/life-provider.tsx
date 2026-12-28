@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { PrimaryButton, IconButton } from "@/components/ui/button";
 import { api, apiList } from "@/lib/api-client";
-import { addDays, dayKey, streakLength } from "@/lib/dates";
+import { addDays, dayKey, fromDayKey, streakLength } from "@/lib/dates";
 import * as views from "@/lib/life-views";
 import type {
   Energy, GoalRecord, HabitLogRecord, HabitRecord, JournalRecord, Mood, TaskBucket, TaskRecord,
@@ -42,6 +42,12 @@ function useLifeStore(data: Data, setData: React.Dispatch<React.SetStateAction<D
   const now = new Date();
   const today = dayKey(now);
   const feeling = views.todaysFeeling(data.journals, now);
+  /** Due at the end of the chosen local day. */
+  const endOfDay = (date: Date) => {
+    date.setHours(23, 59, 0, 0);
+    return date.toISOString();
+  };
+
   /** A check-in row created since load, remembered with its day. */
   const created = useRef<{ day: string; id: string } | null>(null);
 
@@ -149,10 +155,53 @@ function useLifeStore(data: Data, setData: React.Dispatch<React.SetStateAction<D
 
     addTask: (title: string, bucket: TaskBucket) =>
       create(async () => {
-        const due = addDays(new Date(), bucket === "today" ? 0 : 1);
-        due.setHours(23, 59, 0, 0);
-        const row = await api<TaskRecord>("tasks", "POST", { title, dueDate: due.toISOString() });
+        const dueDate = endOfDay(addDays(new Date(), bucket === "today" ? 0 : 1));
+        const row = await api<TaskRecord>("tasks", "POST", { title, dueDate });
         update((d) => ({ tasks: [...d.tasks, row] }));
+      }),
+
+    /** dueDay: undefined keeps the date, "" clears it. */
+    updateTask: (id: string, title: string, dueDay: string | undefined) =>
+      create(async () => {
+        const due = dueDay === undefined ? {} : { dueDate: dueDay ? endOfDay(fromDayKey(dueDay)) : null };
+        const row = await api<TaskRecord>(`tasks/${id}`, "PATCH", { title, ...due });
+        update((d) => ({ tasks: replace(d.tasks, row) }));
+      }),
+
+    deleteTask: (id: string) =>
+      create(async () => {
+        await api(`tasks/${id}`, "DELETE");
+        update((d) => ({ tasks: d.tasks.filter((t) => t.id !== id) }));
+      }),
+
+    renameHabit: (id: string, title: string) =>
+      create(async () => {
+        const row = await api<HabitRecord>(`habits/${id}`, "PATCH", { title });
+        update((d) => ({ habits: replace(d.habits, row) }));
+      }),
+
+    deleteHabit: (id: string) =>
+      create(async () => {
+        await api(`habits/${id}`, "DELETE");
+        update((d) => ({
+          habits: d.habits.filter((h) => h.id !== id),
+          logs: d.logs.filter((l) => l.habitId !== id),
+        }));
+      }),
+
+    updateExpense: (id: string, note: string, cents: number) =>
+      create(async () => {
+        const row = await api<TransactionRecord>(`transactions/${id}`, "PATCH", {
+          amount: (cents / 100).toFixed(2),
+          description: note,
+        });
+        update((d) => ({ transactions: replace(d.transactions, row) }));
+      }),
+
+    deleteExpense: (id: string) =>
+      create(async () => {
+        await api(`transactions/${id}`, "DELETE");
+        update((d) => ({ transactions: d.transactions.filter((t) => t.id !== id) }));
       }),
 
     addHabit: (title: string) =>

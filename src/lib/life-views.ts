@@ -33,7 +33,7 @@ export function taskViews(records: TaskRecord[], now: Date): Task[] {
     }
     const detail = !due ? "No due date" : overdue ? `Overdue · ${label}` : `Due ${label === "Today" ? "today" : label}`;
 
-    return [{ id: record.id, title: record.title, bucket, detail, label: overdue ? "Overdue" : label, overdue, done }];
+    return [{ id: record.id, title: record.title, bucket, detail, label: overdue ? "Overdue" : label, overdue, done, dueDay: dueKey ?? "" }];
   });
 }
 

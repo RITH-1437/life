@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { PrimaryButton } from "@/components/ui/button";
+import { IconButton, PrimaryButton } from "@/components/ui/button";
 import { PulseBand } from "@/components/ui/pulse-band";
 import { ruledList, Section } from "@/components/ui/section";
 import { weekday } from "@/lib/dates";
 import { money } from "@/lib/format";
 import { DAILY_CAP_CENTS } from "@/lib/life-views";
 import type { Goal } from "@/types/life";
+import { EditExpenseSheet } from "./edit-sheets";
 import { ExpenseSheet } from "./expense-sheet";
 import { GoalProgressSheet, NewGoalSheet } from "./goal-sheets";
 import { useLife } from "./life-provider";
@@ -20,6 +21,7 @@ export function MoneyScreen() {
   const [logging, setLogging] = useState(false);
   const [addingGoal, setAddingGoal] = useState(false);
   const [editing, setEditing] = useState<Goal | null>(null);
+  const [expenseId, setExpenseId] = useState<string | null>(null);
   const mainGoal = goals.find((g) => g.progress < 100) ?? goals[0];
 
   return (
@@ -83,11 +85,12 @@ export function MoneyScreen() {
           {expenses.length === 0 && <li className={empty}>Nothing spent today.</li>}
           {expenses.map((expense) => (
             <li key={expense.id} className="flex min-h-touch-target items-center justify-between gap-gutter-md py-gutter-md">
-              <div className="flex flex-col gap-gutter-xs">
+              <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
                 <span className="text-body-md">{expense.note}</span>
                 <span className="text-label-sm text-on-surface-variant">{expense.detail}</span>
               </div>
               <span className="text-body-md tabular-nums">-{money(expense.cents)}</span>
+              <IconButton icon="edit" label={`Edit ${expense.note}`} onClick={() => setExpenseId(expense.id)} />
             </li>
           ))}
         </ul>
@@ -98,6 +101,7 @@ export function MoneyScreen() {
       </PrimaryButton>
 
       <ExpenseSheet open={logging} onClose={() => setLogging(false)} />
+      <EditExpenseSheet item={expenses.find((e) => e.id === expenseId)} onClose={() => setExpenseId(null)} />
       <NewGoalSheet open={addingGoal} onClose={() => setAddingGoal(false)} />
       <GoalProgressSheet goal={editing} onClose={() => setEditing(null)} />
     </Screen>

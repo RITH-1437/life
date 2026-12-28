@@ -7,6 +7,7 @@ import { PulseBand } from "@/components/ui/pulse-band";
 import { ruledList, Section } from "@/components/ui/section";
 import { addDays, shortDate } from "@/lib/dates";
 import { capitalize, countWord } from "@/lib/format";
+import { EditHabitSheet } from "./edit-sheets";
 import { FormSheet } from "./form-sheet";
 import { HabitRow } from "./habit-row";
 import { useLife } from "./life-provider";
@@ -15,6 +16,7 @@ import { PageHeading, Screen } from "./screen";
 export function HabitsScreen() {
   const { now, habits, weeklyRate, toggleHabit, addHabit } = useLife();
   const [adding, setAdding] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const done = habits.filter((h) => h.done).length;
   const left = habits.length - done;
@@ -43,7 +45,7 @@ export function HabitsScreen() {
       <Section title="Daily rituals" aside={habits.length > 0 && left === 0 ? "All done today" : `${left} left today`}>
         <ul className={ruledList}>
           {habits.map((habit) => (
-            <HabitRow key={habit.id} habit={habit} showWeek onToggle={() => toggleHabit(habit.id)} />
+            <HabitRow key={habit.id} habit={habit} showWeek onToggle={() => toggleHabit(habit.id)} onEdit={() => setEditingId(habit.id)} />
           ))}
         </ul>
       </Section>
@@ -66,6 +68,7 @@ export function HabitsScreen() {
           <input name="title" required maxLength={255} placeholder="Stretch for 10 minutes" className={inputClass} />
         </Field>
       </FormSheet>
+      <EditHabitSheet item={habits.find((h) => h.id === editingId)} onClose={() => setEditingId(null)} />
     </Screen>
   );
 }

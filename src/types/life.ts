@@ -59,6 +59,8 @@ export interface Task {
   /** Trailing label while the task is open. */
   label: string;
   overdue: boolean;
+  /** YYYY-MM-DD, or empty when there is no due date. */
+  dueDay: string;
   done: boolean;
 }
 

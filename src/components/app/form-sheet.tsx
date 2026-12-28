@@ -1,6 +1,7 @@
 "use client";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { DeleteButton } from "@/components/ui/delete-button";
 import { SaveForm } from "@/components/ui/sheet-form";
 import { useLife } from "./life-provider";
 
@@ -10,6 +11,8 @@ export function FormSheet({
   submitLabel,
   onClose,
   onSave,
+  onDelete,
+  deleteWarning = "",
   children,
 }: {
   open: boolean;
@@ -17,6 +20,8 @@ export function FormSheet({
   submitLabel: string;
   onClose: () => void;
   onSave: (values: FormData) => Promise<boolean>;
+  onDelete?: () => Promise<boolean>;
+  deleteWarning?: string;
   children: React.ReactNode;
 }) {
   const { error, clearError } = useLife();
@@ -35,6 +40,7 @@ export function FormSheet({
       <SaveForm submitLabel={submitLabel} onSave={onSave} onSaved={onClose}>
         {children}
       </SaveForm>
+      {onDelete && <DeleteButton warning={deleteWarning} onDelete={onDelete} onDeleted={onClose} />}
     </BottomSheet>
   );
 }

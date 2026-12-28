@@ -8,6 +8,7 @@ import { ruledList, Section } from "@/components/ui/section";
 import { weekday } from "@/lib/dates";
 import { capitalize, countWord } from "@/lib/format";
 import type { Task, TaskBucket } from "@/types/life";
+import { EditTaskSheet } from "./edit-sheets";
 import { FormSheet } from "./form-sheet";
 import { useLife } from "./life-provider";
 import { PageHeading, Screen } from "./screen";
@@ -34,6 +35,7 @@ export function TasksScreen() {
   const { now, tasks, toggleTask, addTask } = useLife();
   const [filter, setFilter] = useState<Filter>("all");
   const [adding, setAdding] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const open = (bucket: TaskBucket) => tasks.filter((t) => t.bucket === bucket && !t.done).length;
 
@@ -41,7 +43,7 @@ export function TasksScreen() {
     <Screen action={{ icon: "add", label: "Add new task", onClick: () => setAdding(true) }}>
       <PageHeading lead="Daily" accent="Tasks">
         {capitalize(countWord(open("today")))} focus {open("today") === 1 ? "item" : "items"} left for {weekday(now)}, plus{" "}
-        {countWord(open("upcoming"))} queued ahead.
+        {open("upcoming") === 0 ? "nothing" : countWord(open("upcoming"))} queued ahead.
       </PageHeading>
 
       <div role="group" aria-label="Filter tasks" className="flex flex-wrap gap-gutter-sm">
@@ -66,6 +68,7 @@ export function TasksScreen() {
                   trailing={task.done ? "Done" : task.label}
                   trailingClass={task.done ? "text-success" : task.overdue ? "text-error" : undefined}
                   onToggle={() => toggleTask(task.id)}
+                  onEdit={() => setEditingId(task.id)}
                 />
               ))}
             </div>
@@ -97,6 +100,7 @@ export function TasksScreen() {
           </select>
         </Field>
       </FormSheet>
+      <EditTaskSheet item={tasks.find((t) => t.id === editingId)} onClose={() => setEditingId(null)} />
     </Screen>
   );
 }

@@ -10,7 +10,7 @@ const newsreader = Newsreader({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Life", template: "Life — %s" },
+  title: { default: "life-2027", template: "life-2027 — %s" },
   description: "Goals, tasks, habits, mood and money in one quiet notebook.",
 };
 

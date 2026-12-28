@@ -3,7 +3,11 @@ import { defineConfig } from "@neon/config/v1";
 export default defineConfig({
   // Declare your Neon services here
   auth: true,
-  preview: { realtime: { allowedOrigins: ["http://localhost:3000"] } },
+  preview: {
+    realtime: {
+      allowedOrigins: ["http://localhost:3000", "https://my-life2027.vercel.app"],
+    },
+  },
   // Branch policy: per-branch tuning
   branch: (branch) => {
     if (branch.isDefault) {

@@ -1,3 +1,9 @@
+# life-2027
+
+Goals, tasks, habits, mood, payroll & money tracking in one quiet notebook.
+
+Live app: https://my-life2027.vercel.app
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

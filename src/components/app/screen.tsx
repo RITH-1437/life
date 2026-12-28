@@ -17,7 +17,7 @@ export function Screen({
   return (
     <>
       <header className="flex items-center justify-between border-b border-outline-variant/60 px-page-margin pb-gutter-sm pt-[max(16px,env(safe-area-inset-top))]">
-        <span className="text-label-sm uppercase tracking-wider text-primary">Life · {shortDate(now)}</span>
+        <span className="text-label-sm uppercase tracking-wider text-primary">life-2027 · {shortDate(now)}</span>
         <div className="flex items-center gap-gutter-sm">
           <SignOutButton />
           <IconButton {...action} title={action.label} className="border border-outline-variant bg-surface" />

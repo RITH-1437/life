@@ -108,7 +108,7 @@ export function AuthForm({ mode, initialError = "" }: { mode: "login" | "registe
       <main className="mx-auto flex min-h-dvh w-full max-w-[390px] flex-col justify-center bg-surface px-page-margin pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))] sm:border-x sm:border-outline-variant sm:shadow-sm">
         <div className="flex flex-col gap-gutter-xl">
           <header className="flex flex-col gap-gutter-sm">
-            <span className="text-label-sm uppercase tracking-wider text-primary">Life</span>
+            <span className="text-label-sm uppercase tracking-wider text-primary">life-2027</span>
             <h1 className="text-balance font-headline text-display-lg-mobile">
               {registering ? "Start your " : "Welcome "}
               <span className="relative inline-block px-gutter-xs italic text-primary">

@@ -165,6 +165,26 @@ export function handleDbError(
         { error: "Value exceeds maximum allowed length" },
         { status: 400 },
       );
+    case "22008":
+      return NextResponse.json(
+        { error: "Date/time value is out of range" },
+        { status: 400 },
+      );
+    case "22007":
+      return NextResponse.json(
+        { error: "Invalid date/time format" },
+        { status: 400 },
+      );
+    case "22003":
+      return NextResponse.json(
+        { error: "Numeric value is out of range" },
+        { status: 400 },
+      );
+    case "22021":
+      return NextResponse.json(
+        { error: "Input contains invalid characters" },
+        { status: 400 },
+      );
     default:
       console.error("Database error:", err);
       return NextResponse.json(

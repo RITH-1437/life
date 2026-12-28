@@ -1,16 +1,17 @@
-import { desc } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
-import { handleDbError, parseJsonBody, parsePagination } from "@/lib/api";
+import { handleDbError, parsePagination } from "@/lib/api";
+import { requireUser } from "@/lib/auth/require-user";
 import { db } from "@/lib/neon";
 import { users } from "@/schema/schema";
-import {
-  userColumns,
-  validateAvatarUrl,
-  validateEmail,
-  validateName,
-} from "./validation";
+import { userColumns } from "./validation";
 
 export async function GET(request: NextRequest) {
+  const session = await requireUser(request);
+  if (!session.ok) {
+    return session.response;
+  }
+
   const pagination = parsePagination(request.nextUrl.searchParams);
   if (!pagination.ok) {
     return pagination.response;
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
     const rows = await db
       .select(userColumns)
       .from(users)
-      .orderBy(desc(users.createdAt), desc(users.id))
+      .where(eq(users.id, session.userId))
       .limit(pagination.limit)
       .offset(pagination.offset);
 
@@ -37,50 +38,5 @@ export async function GET(request: NextRequest) {
     );
   } catch (err) {
     return handleDbError(err);
-  }
-}
-
-export async function POST(request: NextRequest) {
-  const parsed = await parseJsonBody(request);
-  if (!parsed.ok) {
-    return parsed.response;
-  }
-
-  const { data } = parsed;
-
-  const emailResult = validateEmail(data.email);
-  if (!emailResult.ok) {
-    return NextResponse.json({ error: emailResult.error }, { status: 400 });
-  }
-
-  const nameResult = validateName(data.name);
-  if (!nameResult.ok) {
-    return NextResponse.json({ error: nameResult.error }, { status: 400 });
-  }
-
-  let avatarUrl: string | null | undefined;
-  if (data.avatarUrl !== undefined) {
-    const avatarResult = validateAvatarUrl(data.avatarUrl);
-    if (!avatarResult.ok) {
-      return NextResponse.json({ error: avatarResult.error }, { status: 400 });
-    }
-    avatarUrl = avatarResult.value;
-  }
-
-  try {
-    const [created] = await db
-      .insert(users)
-      .values({
-        email: emailResult.value,
-        name: nameResult.value,
-        ...(avatarUrl !== undefined ? { avatarUrl } : {}),
-      })
-      .returning(userColumns);
-
-    return NextResponse.json({ data: created }, { status: 201 });
-  } catch (err) {
-    return handleDbError(err, {
-      unique: "A user with this email already exists",
-    });
   }
 }

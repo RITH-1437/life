@@ -6,6 +6,7 @@ import {
   parseJsonBody,
   parsePagination,
 } from "@/lib/api";
+import { requireUser } from "@/lib/auth/require-user";
 import { db } from "@/lib/neon";
 import { goals, tasks } from "@/schema/schema";
 import {
@@ -15,28 +16,21 @@ import {
   validateDueDate,
   validateGoalId,
   validateTitle,
-  validateUserId,
 } from "./validation";
 
 export async function GET(request: NextRequest) {
+  const session = await requireUser(request);
+  if (!session.ok) {
+    return session.response;
+  }
+
   const { searchParams } = request.nextUrl;
   const pagination = parsePagination(searchParams);
   if (!pagination.ok) {
     return pagination.response;
   }
 
-  const conditions: SQL[] = [];
-
-  const rawUserId = searchParams.get("userId");
-  if (rawUserId !== null) {
-    if (!isValidUuid(rawUserId)) {
-      return NextResponse.json(
-        { error: "userId must be a valid UUID" },
-        { status: 400 },
-      );
-    }
-    conditions.push(eq(tasks.userId, rawUserId));
-  }
+  const conditions: SQL[] = [eq(tasks.userId, session.userId)];
 
   const rawGoalId = searchParams.get("goalId");
   if (rawGoalId !== null) {
@@ -65,7 +59,7 @@ export async function GET(request: NextRequest) {
     const rows = await db
       .select(taskColumns)
       .from(tasks)
-      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .where(and(...conditions))
       .orderBy(desc(tasks.createdAt), desc(tasks.id))
       .limit(pagination.limit)
       .offset(pagination.offset);
@@ -87,17 +81,17 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const session = await requireUser(request);
+  if (!session.ok) {
+    return session.response;
+  }
+
   const parsed = await parseJsonBody(request);
   if (!parsed.ok) {
     return parsed.response;
   }
 
   const { data } = parsed;
-
-  const userIdResult = validateUserId(data.userId);
-  if (!userIdResult.ok) {
-    return NextResponse.json({ error: userIdResult.error }, { status: 400 });
-  }
 
   const titleResult = validateTitle(data.title);
   if (!titleResult.ok) {
@@ -137,9 +131,9 @@ export async function POST(request: NextRequest) {
   try {
     if (goalId !== undefined && goalId !== null) {
       const [goal] = await db
-        .select({ id: goals.id, userId: goals.userId })
+        .select({ id: goals.id })
         .from(goals)
-        .where(eq(goals.id, goalId))
+        .where(and(eq(goals.id, goalId), eq(goals.userId, session.userId)))
         .limit(1);
 
       if (!goal) {
@@ -148,19 +142,12 @@ export async function POST(request: NextRequest) {
           { status: 400 },
         );
       }
-
-      if (goal.userId !== userIdResult.value) {
-        return NextResponse.json(
-          { error: "goalId must belong to the same user" },
-          { status: 400 },
-        );
-      }
     }
 
     const [created] = await db
       .insert(tasks)
       .values({
-        userId: userIdResult.value,
+        userId: session.userId,
         title: titleResult.value,
         ...(goalId !== undefined ? { goalId } : {}),
         ...(dueDate !== undefined ? { dueDate } : {}),

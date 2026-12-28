@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Life — Wellness &amp; Mood Journal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- Compact Mobile Frame (375px–390px iPhone SE / 13 mini) with subtle left notebook spine -->
+  <div class="min-h-screen w-full max-w-[390px] mx-auto bg-surface border-l-2 border-outline-variant flex flex-col relative">
+
+    <!-- Top Consolidated Perimeter Row (48px touch target) -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-sm flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">LIFE · DEC 27</span>
+      </div>
+      <button
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="New journal entry"
+        onclick="focusJournalNote()"
+        class="inline-flex items-center justify-center w-touch-target h-touch-target rounded-full border border-outline-variant bg-surface text-primary hover:bg-primary-container active:scale-[0.96] transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">edit_note</span>
+      </button>
+    </header>
+
+    <!-- Main Scrollable Content (cleared for fixed bottom tab bar) -->
+    <main class="flex-1 px-page-margin pb-[104px] flex flex-col gap-section">
+
+      <!-- Editorial Page Header with Freehand Marker Underline -->
+      <section aria-labelledby="mood-page-heading" class="pt-gutter-xs flex flex-col gap-gutter-sm">
+        <h1
+          id="mood-page-heading"
+          data-component-id="typography-display"
+          data-component-type="typography"
+          data-component-variant="display"
+          data-design-text-token="display-lg-mobile"
+          class="font-display text-display-lg-mobile text-on-surface text-balance"
+        >
+          Mood &amp;
+          <span class="relative inline-block italic text-primary px-gutter-xs">
+            Wellness
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 138 14"
+              fill="none"
+              class="pointer-events-none absolute left-0 -bottom-1 w-full h-3 text-primary"
+            >
+              <path
+                d="M3 9C36 3 98 3 135 8"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+          Feeling Calm this Sunday evening — 5-day reflection streak active.
+        </p>
+      </section>
+
+      <!-- Hero Check-In Band: Mood & Energy -->
+      <section aria-label="Evening check-in" class="border-t-2 border-b-2 border-primary py-gutter-lg bg-surface-container-low px-gutter-md rounded-sm flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">EVENING CHECK-IN</span>
+          <span id="active-mood-stamp" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">CALM · STEADY</span>
+        </div>
+
+        <!-- Mood Pills -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Mood</span>
+          <div class="flex flex-wrap gap-gutter-sm" role="group" aria-label="Select mood">
+            <button
+              data-component-id="chip-filter-selected"
+              data-component-type="chip"
+              data-component-variant="filter"
+              data-mood="Calm"
+              aria-pressed="true"
+              type="button"
+              onclick="pickJournalMood(this)"
+              class="journal-mood-pill inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-lg py-gutter-sm rounded-full border border-ink-cta bg-ink-cta text-on-ink-cta transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">spa</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Calm</span>
+            </button>
+
+            <button
+              data-component-id="chip-action"
+              data-component-type="chip"
+              data-component-variant="filter"
+              data-mood="Focused"
+              aria-pressed="false"
+              type="button"
+              onclick="pickJournalMood(this)"
+              class="journal-mood-pill inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-lg py-gutter-sm rounded-full border border-outline-variant bg-surface text-on-surface hover:border-primary hover:bg-primary-container transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Focused</span>
+            </button>
+
+            <button
+              data-component-id="chip-action"
+              data-component-type="chip"
+              data-component-variant="filter"
+              data-mood="Tired"
+              aria-pressed="false"
+              type="button"
+              onclick="pickJournalMood(this)"
+              class="journal-mood-pill inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-lg py-gutter-sm rounded-full border border-outline-variant bg-surface text-on-surface hover:border-primary hover:bg-primary-container transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bedtime</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Tired</span>
+            </button>
+
+            <button
+              data-component-id="chip-action"
+              data-component-type="chip"
+              data-component-variant="filter"
+              data-mood="Energized"
+              aria-pressed="false"
+              type="button"
+              onclick="pickJournalMood(this)"
+              class="journal-mood-pill inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-lg py-gutter-sm rounded-full border border-outline-variant bg-surface text-on-surface hover:border-primary hover:bg-primary-container transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">wb_sunny</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Energized</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Energy Level Pills -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Energy</span>
+          <div class="grid grid-cols-3 gap-gutter-sm" role="group" aria-label="Select energy level">
+            <button
+              type="button"
+              data-energy="Low"
+              aria-pressed="false"
+              onclick="pickEnergy(this)"
+              class="energy-pill min-h-[44px] px-gutter-sm rounded-full border border-outline-variant bg-surface text-on-surface hover:border-primary hover:bg-primary-container transition-colors duration-state-change"
+            >
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Low</span>
+            </button>
+            <button
+              type="button"
+              data-energy="Steady"
+              aria-pressed="true"
+              onclick="pickEnergy(this)"
+              class="energy-pill min-h-[44px] px-gutter-sm rounded-full border border-ink-cta bg-ink-cta text-on-ink-cta transition-colors duration-state-change"
+            >
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Steady</span>
+            </button>
+            <button
+              type="button"
+              data-energy="High"
+              aria-pressed="false"
+              onclick="pickEnergy(this)"
+              class="energy-pill min-h-[44px] px-gutter-sm rounded-full border border-outline-variant bg-surface text-on-surface hover:border-primary hover:bg-primary-container transition-colors duration-state-change"
+            >
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">High</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Reflection Entry -->
+      <section aria-labelledby="reflection-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 id="reflection-heading" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">
+            QUICK REFLECTION
+          </h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">1–2 lines</span>
+        </div>
+
+        <form onsubmit="saveReflection(event)" class="flex flex-col gap-gutter-md">
+          <label class="sr-only" for="reflection-input">Write a brief note on how today felt</label>
+          <textarea
+            id="reflection-input"
+            rows="3"
+            placeholder="What felt grounding or draining today?"
+            required
+            class="w-full p-gutter-md rounded-md border border-outline bg-surface-container-low text-on-surface font-body text-body-md placeholder:text-on-surface-variant focus:border-primary focus:ring-primary"
+          ></textarea>
+          <button
+            data-component-id="button-primary"
+            data-component-type="button"
+            data-component-variant="primary"
+            type="submit"
+            class="w-full inline-flex items-center justify-center min-h-touch-target px-gutter-xl py-gutter-md rounded-full bg-ink-cta text-on-ink-cta hover:opacity-90 active:scale-[0.98] transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Save reflection</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Recent Journal Entries (Ruled list) -->
+      <section aria-labelledby="entries-heading" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 id="entries-heading" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">
+            RECENT ENTRIES
+          </h2>
+          <span id="entries-count" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">3 entries</span>
+        </div>
+
+        <ul
+          id="journal-entries-list"
+          data-component-id="list-two-line"
+          data-component-type="list"
+          data-component-variant="two-line"
+          class="divide-y divide-outline-variant border-t border-b border-outline-variant"
+        >
+          <li class="py-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Today · 3:45 PM</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary px-gutter-sm py-gutter-xs rounded-full bg-primary-container">Calm · Steady</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+              Wrapped up the evening walk before sunset; inbox feels manageable.
+            </p>
+          </li>
+
+          <li class="py-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Sat, Dec 26 · 9:10 PM</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary px-gutter-sm py-gutter-xs rounded-full bg-primary-container">Focused · High</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+              Closed out two client drafts cleanly and kept coffee spend at zero.
+            </p>
+          </li>
+
+          <li class="py-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Fri, Dec 25 · 8:30 PM</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary px-gutter-sm py-gutter-xs rounded-full bg-primary-container">Energized · High</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+              Long family lunch and zero screen time after 4 PM.
+            </p>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+
+    <!-- Fixed 5-Destination Thumb-Friendly Bottom Tab Bar (Shell Parity) -->
+    <nav
+      aria-label="Primary navigation"
+      class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface border-t-2 border-outline-variant px-gutter-xs pt-gutter-xs pb-gutter-sm"
+    >
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a
+            href="../today-hub/TodayHub.html"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">today</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Today</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="../tasks-manager/DailyTasks.html"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_box</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Tasks</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="../habit-tracker/HabitTracker.html"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">loop</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Habits</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="#mood"
+            aria-current="page"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md bg-primary-container text-primary py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">mood</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Mood</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="#money"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">account_balance_wallet</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Money</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    var selectedMood = 'Calm';
+    var selectedEnergy = 'Steady';
+
+    function updateCheckInStamp() {
+      document.getElementById('active-mood-stamp').textContent =
+        selectedMood.toUpperCase() + ' · ' + selectedEnergy.toUpperCase();
+    }
+
+    function pickJournalMood(btn) {
+      document.querySelectorAll('.journal-mood-pill').forEach(function (pill) {
+        pill.setAttribute('aria-pressed', 'false');
+        pill.classList.remove('border-ink-cta', 'bg-ink-cta', 'text-on-ink-cta');
+        pill.classList.add('border-outline-variant', 'bg-surface', 'text-on-surface');
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.classList.remove('border-outline-variant', 'bg-surface', 'text-on-surface');
+      btn.classList.add('border-ink-cta', 'bg-ink-cta', 'text-on-ink-cta');
+      selectedMood = btn.getAttribute('data-mood') || 'Calm';
+      updateCheckInStamp();
+    }
+
+    function pickEnergy(btn) {
+      document.querySelectorAll('.energy-pill').forEach(function (pill) {
+        pill.setAttribute('aria-pressed', 'false');
+        pill.classList.remove('border-ink-cta', 'bg-ink-cta', 'text-on-ink-cta');
+        pill.classList.add('border-outline-variant', 'bg-surface', 'text-on-surface');
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.classList.remove('border-outline-variant', 'bg-surface', 'text-on-surface');
+      btn.classList.add('border-ink-cta', 'bg-ink-cta', 'text-on-ink-cta');
+      selectedEnergy = btn.getAttribute('data-energy') || 'Steady';
+      updateCheckInStamp();
+    }
+
+    function focusJournalNote() {
+      var input = document.getElementById('reflection-input');
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      input.focus();
+    }
+
+    function saveReflection(e) {
+      e.preventDefault();
+      var input = document.getElementById('reflection-input');
+      var note = input.value.trim();
+      if (!note) return;
+
+      var list = document.getElementById('journal-entries-list');
+      var li = document.createElement('li');
+      li.className = 'py-gutter-md flex flex-col gap-gutter-xs';
+      li.innerHTML =
+        '<div class="flex items-center justify-between gap-gutter-sm">' +
+        '  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Just now</span>' +
+        '  <span data-design-text-token="label-sm" class="entry-badge font-label text-label-sm text-primary px-gutter-sm py-gutter-xs rounded-full bg-primary-container"></span>' +
+        '</div>' +
+        '<p data-design-text-token="body-md" class="entry-note font-body text-body-md text-on-surface text-pretty"></p>';
+      li.querySelector('.entry-badge').textContent = selectedMood + ' · ' + selectedEnergy;
+      li.querySelector('.entry-note').textContent = note;
+      list.insertBefore(li, list.firstChild);
+
+      input.value = '';
+      var total = list.querySelectorAll('li').length;
+      document.getElementById('entries-count').textContent = total + ' entries';
+    }
+  </script>
+</body>
+</html>

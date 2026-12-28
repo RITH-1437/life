@@ -86,7 +86,7 @@ export function validateDueDate(
   const minute = Number(match[5]);
   const second = Number(match[6]);
 
-  if (month < 1 || month > 12 || day < 1 || day > 31) {
+  if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) {
     return {
       ok: false,
       error: "dueDate must be a valid calendar date and time",

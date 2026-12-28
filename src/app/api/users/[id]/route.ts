@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { handleDbError, isValidUuid, parseJsonBody } from "@/lib/api";
+import { requireUser } from "@/lib/auth/require-user";
 import { db } from "@/lib/neon";
 import { users } from "@/schema/schema";
 import {
   userColumns,
   validateAvatarUrl,
-  validateEmail,
   validateName,
 } from "../validation";
 
@@ -14,10 +14,18 @@ type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
-export async function GET(_request: NextRequest, context: RouteContext) {
+export async function GET(request: NextRequest, context: RouteContext) {
+  const session = await requireUser(request);
+  if (!session.ok) {
+    return session.response;
+  }
+
   const { id } = await context.params;
   if (!isValidUuid(id)) {
     return NextResponse.json({ error: "Invalid user id" }, { status: 400 });
+  }
+  if (id !== session.userId) {
+    return NextResponse.json({ error: "User not found" }, { status: 404 });
   }
 
   try {
@@ -38,9 +46,17 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 }
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
+  const session = await requireUser(request);
+  if (!session.ok) {
+    return session.response;
+  }
+
   const { id } = await context.params;
   if (!isValidUuid(id)) {
     return NextResponse.json({ error: "Invalid user id" }, { status: 400 });
+  }
+  if (id !== session.userId) {
+    return NextResponse.json({ error: "User not found" }, { status: 404 });
   }
 
   const parsed = await parseJsonBody(request);
@@ -50,17 +66,15 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
   const { data } = parsed;
   const updates: {
-    email?: string;
     name?: string;
     avatarUrl?: string | null;
   } = {};
 
   if (data.email !== undefined) {
-    const emailResult = validateEmail(data.email);
-    if (!emailResult.ok) {
-      return NextResponse.json({ error: emailResult.error }, { status: 400 });
-    }
-    updates.email = emailResult.value;
+    return NextResponse.json(
+      { error: "email is managed by sign-in and can't be changed here" },
+      { status: 400 },
+    );
   }
 
   if (data.name !== undefined) {
@@ -83,7 +97,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     return NextResponse.json(
       {
         error:
-          "At least one updatable field (email, name, avatarUrl) is required",
+          "At least one updatable field (name, avatarUrl) is required",
       },
       { status: 400 },
     );
@@ -102,16 +116,22 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
     return NextResponse.json({ data: updated }, { status: 200 });
   } catch (err) {
-    return handleDbError(err, {
-      unique: "A user with this email already exists",
-    });
+    return handleDbError(err);
   }
 }
 
-export async function DELETE(_request: NextRequest, context: RouteContext) {
+export async function DELETE(request: NextRequest, context: RouteContext) {
+  const session = await requireUser(request);
+  if (!session.ok) {
+    return session.response;
+  }
+
   const { id } = await context.params;
   if (!isValidUuid(id)) {
     return NextResponse.json({ error: "Invalid user id" }, { status: 400 });
+  }
+  if (id !== session.userId) {
+    return NextResponse.json({ error: "User not found" }, { status: 404 });
   }
 
   try {

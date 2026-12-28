@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Life — Money &amp; Savings Goals</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- Compact Mobile Frame (375px–390px iPhone SE / 13 mini) with subtle left notebook spine -->
+  <div class="min-h-screen w-full max-w-[390px] mx-auto bg-surface border-l-2 border-outline-variant flex flex-col relative">
+
+    <!-- Top Consolidated Perimeter Row (48px touch target) -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-sm flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">LIFE · DEC 27</span>
+      </div>
+      <button
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Log expense"
+        onclick="toggleMoneySheet()"
+        class="inline-flex items-center justify-center w-touch-target h-touch-target rounded-full border border-outline-variant bg-surface text-primary hover:bg-primary-container active:scale-[0.96] transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add</span>
+      </button>
+    </header>
+
+    <!-- Main Scrollable Content (cleared for fixed bottom tab bar) -->
+    <main class="flex-1 px-page-margin pb-[104px] flex flex-col gap-section">
+
+      <!-- Editorial Page Header with Freehand Marker Underline -->
+      <section aria-labelledby="money-page-heading" class="pt-gutter-xs flex flex-col gap-gutter-sm">
+        <h1
+          id="money-page-heading"
+          data-component-id="typography-display"
+          data-component-type="typography"
+          data-component-variant="display"
+          data-design-text-token="display-lg-mobile"
+          class="font-display text-display-lg-mobile text-on-surface text-balance"
+        >
+          Money &amp;
+          <span class="relative inline-block italic text-primary px-gutter-xs">
+            Goals
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 98 14"
+              fill="none"
+              class="pointer-events-none absolute left-0 -bottom-1 w-full h-3 text-primary"
+            >
+              <path
+                d="M3 9C28 3 68 3 95 8"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+          Quiet Sunday spending — $42 left in today's cap and tax reserve on track.
+        </p>
+      </section>
+
+      <!-- Hero Daily Budget Pulse Band -->
+      <section aria-label="Daily budget pulse" class="border-t-2 border-b-2 border-primary py-gutter-lg bg-surface-container-low px-gutter-md rounded-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">DAILY BUDGET</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant tabular-nums">CAP $65 / DAY</span>
+        </div>
+
+        <div class="grid grid-cols-3 divide-x divide-outline-variant">
+          <div class="pr-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Remaining</span>
+            <span id="money-left-val" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">$42.00</span>
+          </div>
+          <div class="px-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Spent</span>
+            <span id="money-spent-val" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">$23.00</span>
+          </div>
+          <div class="pl-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Goal</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">78%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Savings Goals -->
+      <section aria-labelledby="goals-heading" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 id="goals-heading" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">
+            SAVINGS GOALS
+          </h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">2 active</span>
+        </div>
+
+        <ul
+          data-component-id="list-two-line"
+          data-component-type="list"
+          data-component-variant="two-line"
+          class="divide-y divide-outline-variant border-t border-b border-outline-variant"
+        >
+          <li class="py-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Studio tax &amp; savings reserve</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary px-gutter-sm py-gutter-xs rounded-full bg-primary-container tabular-nums">78%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+              <div class="h-full w-[78%] rounded-full bg-primary"></div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">$1,560 of $2,000 · On track</span>
+          </li>
+
+          <li class="py-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Equipment &amp; lens fund</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant px-gutter-sm py-gutter-xs rounded-full bg-surface-container tabular-nums">45%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+              <div class="h-full w-[45%] rounded-full bg-secondary"></div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">$540 of $1,200 · Flexible</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Today's Transactions -->
+      <section aria-labelledby="transactions-heading" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 id="transactions-heading" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">
+            TODAY'S SPENDING
+          </h2>
+          <span id="tx-count-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">2 entries</span>
+        </div>
+
+        <ul
+          id="transactions-list"
+          data-component-id="list-two-line"
+          data-component-type="list"
+          data-component-variant="two-line"
+          class="divide-y divide-outline-variant border-t border-b border-outline-variant"
+        >
+          <li class="min-h-touch-target flex items-center justify-between gap-gutter-md py-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Trader Joe's groceries</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Food · 1:20 PM</span>
+            </div>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">-$18.50</span>
+          </li>
+
+          <li class="min-h-touch-target flex items-center justify-between gap-gutter-md py-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Subway fare</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Transit · 11:05 AM</span>
+            </div>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">-$4.50</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Thumb-Reachable Primary Action -->
+      <div class="pt-gutter-xs">
+        <button
+          data-component-id="button-primary"
+          data-component-type="button"
+          data-component-variant="primary"
+          type="button"
+          onclick="toggleMoneySheet()"
+          class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-touch-target px-gutter-xl py-gutter-md rounded-full bg-ink-cta text-on-ink-cta hover:opacity-90 active:scale-[0.98] transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Log expense</span>
+        </button>
+      </div>
+
+    </main>
+
+    <!-- Quick Log Expense Sheet (Hidden by default) -->
+    <div id="money-sheet" hidden class="fixed inset-0 z-40 flex items-end justify-center bg-ink-cta/40">
+      <div class="w-full max-w-[390px] bg-surface border-t-2 border-primary px-page-margin pt-gutter-lg pb-gutter-xl flex flex-col gap-gutter-lg rounded-t-lg">
+        <div class="flex items-center justify-between">
+          <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Log today's expense</h3>
+          <button
+            type="button"
+            aria-label="Close expense sheet"
+            onclick="toggleMoneySheet()"
+            class="inline-flex items-center justify-center w-touch-target h-touch-target rounded-full text-on-surface hover:bg-surface-container"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <form onsubmit="submitNewExpense(event)" class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-primary">Amount ($)</span>
+            <input
+              id="money-amount"
+              type="number"
+              step="0.01"
+              min="0.50"
+              placeholder="12.50"
+              required
+              class="min-h-touch-target px-gutter-md rounded-md border border-outline bg-surface-container-low text-on-surface font-body text-body-lg tabular-nums focus:border-primary focus:ring-primary"
+            >
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-primary">Note</span>
+            <input
+              id="money-note"
+              type="text"
+              placeholder="Studio supplies or dinner"
+              required
+              class="min-h-touch-target px-gutter-md rounded-md border border-outline bg-surface-container-low text-on-surface font-body text-body-md focus:border-primary focus:ring-primary"
+            >
+          </label>
+          <button
+            type="submit"
+            class="inline-flex items-center justify-center min-h-touch-target px-gutter-xl py-gutter-md rounded-full bg-ink-cta text-on-ink-cta hover:opacity-90 transition-colors duration-state-change"
+          >
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Save expense</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Fixed 5-Destination Thumb-Friendly Bottom Tab Bar (Shell Parity) -->
+    <nav
+      aria-label="Primary navigation"
+      class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface border-t-2 border-outline-variant px-gutter-xs pt-gutter-xs pb-gutter-sm"
+    >
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a
+            href="../today-hub/TodayHub.html"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">today</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Today</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="../tasks-manager/DailyTasks.html"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_box</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Tasks</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="../habit-tracker/HabitTracker.html"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">loop</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Habits</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="../mood-journal/MoodJournal.html"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">mood</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Mood</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="#money"
+            aria-current="page"
+            class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-md bg-primary-container text-primary py-gutter-xs"
+          >
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">account_balance_wallet</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Money</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    var spentToday = 23.0;
+    var dailyCap = 65.0;
+
+    function toggleMoneySheet() {
+      var sheet = document.getElementById('money-sheet');
+      sheet.hidden = !sheet.hidden;
+    }
+
+    function submitNewExpense(e) {
+      e.preventDefault();
+      var amtInput = document.getElementById('money-amount');
+      var noteInput = document.getElementById('money-note');
+      var val = parseFloat(amtInput.value);
+      var note = noteInput.value.trim();
+      if (isNaN(val) || val <= 0 || !note) return;
+
+      spentToday += val;
+      var left = Math.max(0, dailyCap - spentToday);
+      document.getElementById('money-spent-val').textContent = '$' + spentToday.toFixed(2);
+      document.getElementById('money-left-val').textContent = '$' + left.toFixed(2);
+
+      var list = document.getElementById('transactions-list');
+      var li = document.createElement('li');
+      li.className = 'min-h-touch-target flex items-center justify-between gap-gutter-md py-gutter-md';
+      li.innerHTML =
+        '<div class="flex flex-col gap-gutter-xs">' +
+        '  <span data-design-text-token="body-md" class="tx-note font-body text-body-md text-on-surface"></span>' +
+        '  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Today · Just now</span>' +
+        '</div>' +
+        '<span data-design-text-token="body-md" class="tx-amt font-body text-body-md text-on-surface tabular-nums"></span>';
+      li.querySelector('.tx-note').textContent = note;
+      li.querySelector('.tx-amt').textContent = '-$' + val.toFixed(2);
+      list.insertBefore(li, list.firstChild);
+
+      var total = list.querySelectorAll('li').length;
+      document.getElementById('tx-count-label').textContent = total + ' entries';
+
+      amtInput.value = '';
+      noteInput.value = '';
+      toggleMoneySheet();
+    }
+  </script>
+</body>
+</html>
